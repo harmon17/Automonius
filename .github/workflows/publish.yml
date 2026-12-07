@@ -28,7 +28,6 @@ jobs:
           APP_DIR="$(find runner -maxdepth 1 -mindepth 1 -type d | head -n 1)"
           chmod +x "$APP_DIR/Run.command"
 
-          # Use the Linux chromedriver installed on the Ubuntu runner instead of Windows chromedriver.exe
           LINUX_CHROMEDRIVER="$(which chromedriver)"
           if [ -n "$LINUX_CHROMEDRIVER" ]; then
             cp "$LINUX_CHROMEDRIVER" "$APP_DIR/lib/Drivers/chromedriver"
@@ -38,3 +37,13 @@ jobs:
 
           cd "$APP_DIR"
           ./Run.command -run -dont_launch_report -standalone_report -project_location "Projects/RestfulBookerE2E" -scenario "EndToEndTests" -testcase "ContactUsE2E" -browser "Chrome Headless"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: restfulbooker-test-results
+          path: |
+            runner/autotest-*/Projects/RestfulBookerE2E/Results/**
+            runner/autotest-*/log.txt
+          if-no-files-found: warn
