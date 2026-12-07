@@ -1,0 +1,88 @@
+<Root type="OR" ref="RestfulBookerE2E">
+  <Page title="Restful-booker-platform demo" ref="RestfulBookerHome">
+    <ObjectGroup ref="ContactName">
+      <Object frame="" ref="ContactName">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="" ref="id" pref="3"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//input[@data-testid='ContactName' or @id='name']" ref="relative_xpath" pref="1"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="[data-testid='ContactName'], #name" ref="css" pref="2"/>
+        <Property value="input" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="ContactEmail">
+      <Object frame="" ref="ContactEmail">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="" ref="id" pref="3"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//input[@data-testid='ContactEmail' or @id='email']" ref="relative_xpath" pref="1"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="[data-testid='ContactEmail'], #email" ref="css" pref="2"/>
+        <Property value="input" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="ContactPhone">
+      <Object frame="" ref="ContactPhone">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="" ref="id" pref="3"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//input[@data-testid='ContactPhone' or @id='phone']" ref="relative_xpath" pref="1"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="[data-testid='ContactPhone'], #phone" ref="css" pref="2"/>
+        <Property value="input" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="ContactSubject">
+      <Object frame="" ref="ContactSubject">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="" ref="id" pref="3"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//input[@data-testid='ContactSubject' or @id='subject']" ref="relative_xpath" pref="1"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="[data-testid='ContactSubject'], #subject" ref="css" pref="2"/>
+        <Property value="input" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="ContactDescription">
+      <Object frame="" ref="ContactDescription">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="" ref="id" pref="3"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//textarea[@data-testid='ContactDescription' or @id='description']" ref="relative_xpath" pref="1"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="[data-testid='ContactDescription'], #description" ref="css" pref="2"/>
+        <Property value="textarea" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="SubmitContact">
+      <Object frame="" ref="SubmitContact">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="" ref="id" pref="3"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//button[@id='submitContact' or normalize-space(.)='Submit']" ref="relative_xpath" pref="1"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="#submitContact, form button[type='button'], form button[type='submit']" ref="css" pref="2"/>
+        <Property value="button" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="ConfirmationHeading">
+      <Object frame="" ref="ConfirmationHeading">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="" ref="id" pref="3"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//*[contains(normalize-space(.),'Thanks for getting in touch') and (self::h2 or self::h3)]" ref="relative_xpath" pref="1"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="" ref="css" pref="2"/>
+        <Property value="h2" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+  </Page>
+</Root>

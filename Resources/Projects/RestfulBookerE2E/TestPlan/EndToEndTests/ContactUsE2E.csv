@@ -1,0 +1,27 @@
+Step,ObjectName,Description,Action,Input,Condition,Reference
+//---- PHASE 1: VISIBLE UI AUTOMATION (CHROME) ----,,,,,
+1,Browser,Open Restful Booker website,Open,ContactData:Url,,
+2,Browser,Maximize Chrome window,maximize,,,
+3,ContactName,Wait for Contact Name field to be visible,waitForElementToBeVisible,,,RestfulBookerHome
+4,ContactName,Scroll Contact Us form to center of screen,executeEval,@arguments[0].scrollIntoView({block:'center'});,,RestfulBookerHome
+5,Browser,Pause briefly so form is visible,pause,@800,,
+6,ContactName,Enter Name,Set,ContactData:Name,,RestfulBookerHome
+7,ContactEmail,Enter Email,Set,ContactData:Email,,RestfulBookerHome
+8,ContactPhone,Enter Phone,Set,ContactData:Phone,,RestfulBookerHome
+9,ContactSubject,Enter Subject,Set,ContactData:Subject,,RestfulBookerHome
+10,ContactDescription,Enter Message Description,Set,ContactData:Description,,RestfulBookerHome
+11,SubmitContact,Scroll Submit button to center of screen,executeEval,@arguments[0].scrollIntoView({block:'center'});,,RestfulBookerHome
+12,Browser,Pause so user can see filled form,pause,@1000,,
+13,SubmitContact,Click Submit button,Click,,,RestfulBookerHome
+14,ConfirmationHeading,Wait for confirmation message to appear,waitForElementToBeVisible,,,RestfulBookerHome
+15,ConfirmationHeading,Verify confirmation heading is displayed,assertElementDisplayed,,,RestfulBookerHome
+16,Browser,Verify confirmation text on page,assertTextPresentInPage,ContactData:ExpectedConfirm,,
+17,Browser,Pause so user can see confirmation screen,pause,@2000,,
+//---- PHASE 2: BACKEND API VERIFICATION ----,,,,,
+18,Webservice,Set Messages API Endpoint,setEndPoint,@https://automationintesting.online/api/message,,
+19,Webservice,GET all messages from backend API,getRestRequest,,,
+20,Webservice,Verify HTTP 200 OK from API,assertResponseCode,@200,,
+21,Webservice,Verify submitted Name exists in backend API response,assertResponsebodycontains,ContactData:Name,,
+22,Webservice,Verify submitted Subject exists in backend API response,assertResponsebodycontains,ContactData:Subject,,
+23,Webservice,Store API response in TestData sheet,storeResponseBodyInDataSheet,ContactData:ApiResponse,,
+24,Webservice,Close Webservice connection,closeConnection,,,

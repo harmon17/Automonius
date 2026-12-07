@@ -1,0 +1,60 @@
+name: Build and Smoke Test
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    env:
+      MAVEN_OPTS: "-Xmx1024m"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build and package under -Xmx1024m
+        run: mvn -B clean package
+
+      - name: Unpack distribution and run headless smoke suite
+        run: |
+          rm -rf ci-smoke
+          mkdir -p ci-smoke
+          unzip -q Dist/target/autotest-*-setup.zip -d ci-smoke
+          APP_DIR="$(find ci-smoke -maxdepth 1 -mindepth 1 -type d | head -n 1)"
+          chmod +x "$APP_DIR/Run.command"
+          cd "$APP_DIR"
+          ./Run.command -v
+          ./Run.command -run -dont_launch_report -standalone_report -project_location "Projects/WebserviceDemoProject" -scenario "Rest" -testcase "GET" -browser "No Browser"
+          ./Run.command -run -dont_launch_report -standalone_report -project_location "Projects/RestfulBookerE2E" -scenario "EndToEndTests" -testcase "ContactUsE2E" -browser "Chrome Headless"
+
+      - name: Upload AutoTest distribution archive
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autotest-2.0-setup
+          path: Dist/target/autotest-*-setup.zip
+
+      - name: Upload headless smoke reports and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autotest-smoke-reports
+          path: |
+            ci-smoke/autotest-*/Projects/**/Results/**
+            ci-smoke/autotest-*/log.txt
+          if-no-files-found: warn

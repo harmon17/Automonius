@@ -1,0 +1,88 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<project>
+  <actions/>
+  <description>Running AutoTest Testcases from Jenkins (Windows)</description>
+  <keepDependencies>false</keepDependencies>
+  <properties>
+    <com.sonyericsson.rebuild.RebuildSettings plugin="rebuild@1.25">
+      <autoRebuild>false</autoRebuild>
+      <rebuildDisabled>false</rebuildDisabled>
+    </com.sonyericsson.rebuild.RebuildSettings>
+    <hudson.model.ParametersDefinitionProperty>
+      <parameterDefinitions>
+        <hudson.model.StringParameterDefinition>
+          <name>ProjectLocation</name>
+          <description>The AutoTest Project Location Relative to Dist\release</description>
+          <defaultValue>Projects\RestfulBookerE2E</defaultValue>
+        </hudson.model.StringParameterDefinition>
+        <hudson.model.ChoiceParameterDefinition>
+          <name>ExecutionMode</name>
+          <description>TestDesign to run TestCases, TestExecution to run TestSets</description>
+          <choices class="java.util.Arrays$ArrayList">
+            <a class="string-array">
+              <string>TestDesign</string>
+              <string>TestExecution</string>
+            </a>
+          </choices>
+        </hudson.model.ChoiceParameterDefinition>
+        <hudson.model.StringParameterDefinition>
+          <name>Release_R_Scenario</name>
+          <description>The Release Name if 'ExecutionMode' is 'TestExecution'
+                        The Scenario Name if 'ExecutionMode' is 'TestDesign'</description>
+          <defaultValue>EndToEndTests</defaultValue>
+        </hudson.model.StringParameterDefinition>
+        <hudson.model.StringParameterDefinition>
+          <name>TestSet_R_TestCase</name>
+          <description>The TestSet Name if 'ExecutionMode' is 'TestExecution'
+                        The TestCase Name if 'ExecutionMode' is 'TestDesign'</description>
+          <defaultValue>ContactUsE2E</defaultValue>
+        </hudson.model.StringParameterDefinition>
+        <hudson.model.StringParameterDefinition>
+          <name>BrowserName</name>
+          <description>Chrome | Chrome Headless | Edge | Firefox | No Browser | Emulator Name
+                        Only Needed if 'ExecutionMode' is 'TestDesign'</description>
+          <defaultValue>Chrome Headless</defaultValue>
+        </hudson.model.StringParameterDefinition>
+        <hudson.model.StringParameterDefinition>
+          <name>AdditionalArgs</name>
+          <description>Additional CLI Arguments</description>
+          <defaultValue>-dont_launch_report -standalone_report</defaultValue>
+        </hudson.model.StringParameterDefinition>
+      </parameterDefinitions>
+    </hudson.model.ParametersDefinitionProperty>
+  </properties>
+  <scm class="hudson.scm.NullSCM"/>
+  <canRoam>true</canRoam>
+  <disabled>false</disabled>
+  <blockBuildWhenDownstreamBuilding>false</blockBuildWhenDownstreamBuilding>
+  <blockBuildWhenUpstreamBuilding>false</blockBuildWhenUpstreamBuilding>
+  <triggers/>
+  <concurrentBuild>false</concurrentBuild>
+  <builders>
+    <hudson.tasks.BatchFile>
+      <command>SET "MAVEN_OPTS=-Xmx1024m"&#xd;
+IF "%ExecutionMode%"=="TestDesign" (&#xd;
+SET "RUN_PROP=-scenario "%Release_R_Scenario%" -testcase "%TestSet_R_TestCase%" -browser "%BrowserName%""&#xd;
+) ELSE (&#xd;
+SET "RUN_PROP=-release "%Release_R_Scenario%" -testset "%TestSet_R_TestCase%""&#xd;
+)&#xd;
+call Run.bat -run -project_location "%ProjectLocation%" %RUN_PROP% %AdditionalArgs%&#xd;
+exit /b %ERRORLEVEL%</command>
+    </hudson.tasks.BatchFile>
+  </builders>
+  <publishers>
+    <htmlpublisher.HtmlPublisher plugin="htmlpublisher@1.12">
+      <reportTargets>
+        <htmlpublisher.HtmlPublisherTarget>
+          <reportName>HTML Report</reportName>
+          <reportDir>${ProjectLocation}\Results\${ExecutionMode}\${Release_R_Scenario}\${TestSet_R_TestCase}\Latest</reportDir>
+          <reportFiles>summary.html,detailed.html,console.txt</reportFiles>
+          <alwaysLinkToLastBuild>true</alwaysLinkToLastBuild>
+          <keepAll>true</keepAll>
+          <allowMissing>false</allowMissing>
+        </htmlpublisher.HtmlPublisherTarget>
+      </reportTargets>
+    </htmlpublisher.HtmlPublisher>
+  </publishers>
+  <buildWrappers/>
+</project>

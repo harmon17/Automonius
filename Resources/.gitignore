@@ -1,0 +1,10 @@
+logs
+log.txt
+Installation.md
+!lib/autotest-datalib-2.0.jar
+!lib/autotest-engine-2.0.jar
+!lib/autotest-extensionconnect-2.0.jar
+!lib/autotest-qc-connection-2.0.jar
+!lib/autotest-testdata-csv-2.0.jar
+!lib/zfj-cloud-rest-client-1.0.jar
+lib/*.jar
