@@ -1,0 +1,43 @@
+Step,ObjectName,Description,Action,Input,Condition,Reference
+//---- SETUP: GENERATE UNIQUE USER EMAIL ----,,,,,
+1,Browser,Generate unique test user email for this run,AddVar,"=Concat(autotest.,=Round(=Random(8)),@example.com)",%userEmail%,
+//---- PHASE 1: API SETUP (CREATE USER + ADD CONTACT) ----,,,,,
+2,Webservice,Set Register User API Endpoint,setEndPoint,@https://thinking-tester-contact-list.herokuapp.com/users,,
+3,Webservice,Set Content-Type JSON header,addHeader,@Content-Type=application/json,,
+4,Webservice,Register unique test user via POST /users,postRestRequest,"@{""firstName"":""{ContactData:UserFirstName}"",""lastName"":""{ContactData:UserLastName}"",""email"":""%userEmail%"",""password"":""{ContactData:UserPassword}""}",,
+5,Webservice,Verify HTTP 201 Created for user registration,assertResponseCode,@201,,
+6,Webservice,Extract auth token into %token% runtime variable,storeJSONelement,@$.token,%token%,
+7,Webservice,Store auth token in ContactData sheet,storeJSONelementInDataSheet,ContactData:AuthToken,$.token,
+8,Webservice,Close user registration connection,closeConnection,,,
+9,Webservice,Set Contacts API Endpoint,setEndPoint,@https://thinking-tester-contact-list.herokuapp.com/contacts,,
+10,Webservice,Set Content-Type JSON header,addHeader,@Content-Type=application/json,,
+11,Webservice,Set Bearer Authorization header,addHeader,@Authorization=Bearer %token%,,
+12,Webservice,Create contact via POST /contacts,postRestRequest,"@{""firstName"":""{ContactData:ContactFirstName}"",""lastName"":""{ContactData:ContactLastName}"",""birthdate"":""{ContactData:Birthdate}"",""email"":""{ContactData:ContactEmail}"",""phone"":""{ContactData:Phone}"",""street1"":""{ContactData:Street1}"",""city"":""{ContactData:City}"",""stateProvince"":""{ContactData:StateProvince}"",""postalCode"":""{ContactData:PostalCode}"",""country"":""{ContactData:Country}""}",,
+13,Webservice,Verify HTTP 201 Created for contact creation,assertResponseCode,@201,,
+14,Webservice,Verify created contact firstName in JSON response,assertJSONelementEquals,ContactData:ContactFirstName,$.firstName,
+15,Webservice,Verify created contact lastName in JSON response,assertJSONelementEquals,ContactData:ContactLastName,$.lastName,
+16,Webservice,Verify created contact email in JSON response,assertJSONelementEquals,ContactData:ContactEmail,$.email,
+17,Webservice,Store created contact ID in ContactData sheet,storeJSONelementInDataSheet,ContactData:ContactId,$._id,
+18,Webservice,Store full contact API response in ContactData sheet,storeResponseBodyInDataSheet,ContactData:ApiResponse,,
+19,Webservice,Close contacts API connection,closeConnection,,,
+//---- PHASE 2: MOBILE UI VERIFICATION (390x844 CHROME MOBILE, NO MAXIMIZE) ----,,,,,
+20,Browser,Open Contact List App in Chrome Mobile viewport,Open,ContactData:BaseUrl,,
+21,EmailInput,Wait for mobile login Email input,waitForElementToBeVisible,,,LoginPage
+22,EmailInput,Enter registered user email,Set,@%userEmail%,,LoginPage
+23,PasswordInput,Enter registered user password,Set,ContactData:UserPassword,,LoginPage
+24,SubmitButton,Click Submit to log in,Click,,,LoginPage
+25,ContactTable,Wait for contact list table to load,waitForElementToBeVisible,,,ContactListPage
+26,FirstContactRow,Wait for created contact row to appear,waitForElementToBeVisible,,,ContactListPage
+27,ContactTable,Verify contact first name appears in mobile table,assertElementTextContains,ContactData:ContactFirstName,,ContactListPage
+28,ContactTable,Verify contact email appears in mobile table,assertElementTextContains,ContactData:ContactEmail,,ContactListPage
+29,FirstContactRow,Tap contact row to open mobile contact details,Click,,,ContactListPage
+30,FirstNameValue,Wait for contact details First Name to populate,waitForElementToContainText,ContactData:ContactFirstName,,ContactDetailsPage
+31,FirstNameValue,Verify First Name on mobile contact details,assertElementTextContains,ContactData:ContactFirstName,,ContactDetailsPage
+32,LastNameValue,Verify Last Name on mobile contact details,assertElementTextContains,ContactData:ContactLastName,,ContactDetailsPage
+33,EmailValue,Verify Email on mobile contact details,assertElementTextContains,ContactData:ContactEmail,,ContactDetailsPage
+//---- PHASE 3: API CLEANUP ----,,,,,
+34,Webservice,Set Delete Current User API Endpoint,setEndPoint,@https://thinking-tester-contact-list.herokuapp.com/users/me,,
+35,Webservice,Set Bearer Authorization header for cleanup,addHeader,@Authorization=Bearer %token%,,
+36,Webservice,Delete test user via DELETE /users/me,deleteRestRequest,,,
+37,Webservice,Verify HTTP 200 OK for user cleanup,assertResponseCode,@200,,
+38,Webservice,Close cleanup API connection,closeConnection,,,

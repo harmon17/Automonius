@@ -1,0 +1,2 @@
+Scenario,Flow,Iteration,SubIteration,BaseUrl,UserFirstName,UserLastName,UserPassword,ContactFirstName,ContactLastName,Birthdate,ContactEmail,Phone,Street1,City,StateProvince,PostalCode,Country,AuthToken,ContactId,ApiResponse
+ContactListMobileE2E,UserContactMobileE2E,1,1,https://thinking-tester-contact-list.herokuapp.com,Mobile,Tester,Password123!,Ava,Sterling,1992-05-14,ava.sterling@example.com,8005551234,123 Mobile Way,Austin,TX,78701,USA,,,

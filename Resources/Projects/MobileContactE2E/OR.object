@@ -1,0 +1,104 @@
+<Root type="OR" ref="MobileContactE2E">
+  <Page title="Contact List App" ref="LoginPage">
+    <ObjectGroup ref="EmailInput">
+      <Object frame="" ref="EmailInput">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="email" ref="id" pref="1"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//input[@id='email']" ref="relative_xpath" pref="2"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="#email" ref="css" pref="3"/>
+        <Property value="input" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="PasswordInput">
+      <Object frame="" ref="PasswordInput">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="password" ref="id" pref="1"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//input[@id='password']" ref="relative_xpath" pref="2"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="#password" ref="css" pref="3"/>
+        <Property value="input" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="SubmitButton">
+      <Object frame="" ref="SubmitButton">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="submit" ref="id" pref="1"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//button[@id='submit']" ref="relative_xpath" pref="2"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="#submit" ref="css" pref="3"/>
+        <Property value="button" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+  </Page>
+  <Page title="My Contacts" ref="ContactListPage">
+    <ObjectGroup ref="ContactTable">
+      <Object frame="" ref="ContactTable">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="myTable" ref="id" pref="1"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//table[@id='myTable']" ref="relative_xpath" pref="2"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="contactTable" ref="class" pref="7"/>
+        <Property value="#myTable" ref="css" pref="3"/>
+        <Property value="table" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="FirstContactRow">
+      <Object frame="" ref="FirstContactRow">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="" ref="id" pref="3"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//table[@id='myTable']//tr[contains(@class,'contactTableBodyRow')]" ref="relative_xpath" pref="1"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="contactTableBodyRow" ref="class" pref="7"/>
+        <Property value="#myTable tr.contactTableBodyRow" ref="css" pref="2"/>
+        <Property value="tr" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+  </Page>
+  <Page title="Contact Details" ref="ContactDetailsPage">
+    <ObjectGroup ref="FirstNameValue">
+      <Object frame="" ref="FirstNameValue">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="firstName" ref="id" pref="1"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//span[@id='firstName']" ref="relative_xpath" pref="2"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="#firstName" ref="css" pref="3"/>
+        <Property value="span" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="LastNameValue">
+      <Object frame="" ref="LastNameValue">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="lastName" ref="id" pref="1"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//span[@id='lastName']" ref="relative_xpath" pref="2"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="#lastName" ref="css" pref="3"/>
+        <Property value="span" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+    <ObjectGroup ref="EmailValue">
+      <Object frame="" ref="EmailValue">
+        <Property value="" ref="name" pref="4"/>
+        <Property value="email" ref="id" pref="1"/>
+        <Property value="" ref="link_text" pref="5"/>
+        <Property value="//span[@id='email']" ref="relative_xpath" pref="2"/>
+        <Property value="" ref="xpath" pref="6"/>
+        <Property value="" ref="class" pref="7"/>
+        <Property value="#email" ref="css" pref="3"/>
+        <Property value="span" ref="type" pref="8"/>
+      </Object>
+    </ObjectGroup>
+  </Page>
+</Root>

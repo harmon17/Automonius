@@ -427,7 +427,7 @@ public class Webservice extends General {
             httpConnections.get(key).disconnect();
             headers.remove(key);
             responsebodies.remove(key);
-            basicAuthorization = "";
+            basicAuthorization = null;
             responsecodes.remove(key);
             responsemessages.remove(key);
             endPoints.remove(key);
@@ -556,7 +556,7 @@ public class Webservice extends General {
 
     private void BasicAuthorizationCheck() {
         try {
-            if (basicAuthorization != null) {
+            if (basicAuthorization != null && !basicAuthorization.isEmpty()) {
                 httpConnections.get(key).setRequestProperty("Authorization",
                         "Basic " + new String(Base64.encodeBase64(basicAuthorization.getBytes())));
             }

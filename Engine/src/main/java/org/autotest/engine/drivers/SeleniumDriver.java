@@ -172,7 +172,8 @@ public class SeleniumDriver {
 
     private File createNewScreenshot() {
         try {
-            boolean chromeEmulator = WebDriverFactory.isChromeEmulator(
+            boolean chromeEmulator = runContext.Browser == Browser.ChromeMobile
+                    || WebDriverFactory.isChromeEmulator(
                     Control.getCurrentProject().getProjectSettings()
                     .getEmulators().getEmulator(runContext.BrowserName));
             boolean fullPage = GalenConfig.getConfig()

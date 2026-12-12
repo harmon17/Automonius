@@ -90,8 +90,8 @@ public class WebDriverFactory {
 	public enum Browser {
 
 		FireFox("Firefox"), Chrome("Chrome"), IE("IE"), Edge("Edge"), Opera("Opera"), Safari("Safari"),
-		ChromeHeadless("Chrome Headless"), HtmlUnit("HtmlUnit"), PhantomJS("PhantomJS"), Empty("No Browser"),
-		ProtractorJS("ProtractorJS"), Emulator("Emulator");
+		ChromeHeadless("Chrome Headless"), ChromeMobile("Chrome Mobile"), HtmlUnit("HtmlUnit"), PhantomJS("PhantomJS"),
+		Empty("No Browser"), ProtractorJS("ProtractorJS"), Emulator("Emulator");
 
 		private final String browserValue;
 
@@ -383,6 +383,15 @@ public class WebDriverFactory {
 				driver = new ChromeDriver(headlessOptions);
 			} else {
 				targetCaps = headlessOptions;
+			}
+			break;
+		case ChromeMobile:
+			maximize = false;
+			ChromeOptions mobileOptions = withMobileChrome(caps);
+			if (!isGrid) {
+				driver = new ChromeDriver(mobileOptions);
+			} else {
+				targetCaps = mobileOptions;
 			}
 			break;
 		case IE:
@@ -931,6 +940,35 @@ public class WebDriverFactory {
 			options = new ChromeOptions();
 		}
 		options.addArguments("--headless", "--disable-gpu", "--window-size=1366,768");
+		return options;
+	}
+
+	/**
+	 * Builds ChromeOptions configured for a non-maximized mobile viewport (390x844)
+	 * using Chrome mobile emulation device metrics and a mobile user agent.
+	 */
+	private static ChromeOptions withMobileChrome(DesiredCapabilities caps) {
+		Map<String, Object> deviceMetrics = new HashMap<>();
+		deviceMetrics.put("width", 390);
+		deviceMetrics.put("height", 844);
+		deviceMetrics.put("pixelRatio", 3.0);
+		deviceMetrics.put("touch", true);
+
+		Map<String, Object> mobileEmulation = new HashMap<>();
+		mobileEmulation.put("deviceMetrics", deviceMetrics);
+		mobileEmulation.put("userAgent",
+				"Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1");
+
+		ChromeOptions options = new ChromeOptions();
+		if (!SystemDefaults.debugMode.get()) {
+			options.addArguments("--disable-notifications");
+		}
+		options.addArguments("--window-size=430,932");
+		options.setExperimentalOption("mobileEmulation", mobileEmulation);
+		options = addChromeOptions(options);
+		if (caps != null) {
+			options.merge(caps);
+		}
 		return options;
 	}
 

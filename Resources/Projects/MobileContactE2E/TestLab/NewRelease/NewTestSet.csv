@@ -1,0 +1,2 @@
+Execute,TestScenario,TestCase,Iteration,Status,Browser,BrowserVersion,Platform
+true,ContactListMobileE2E,UserContactMobileE2E,Single,NoRun,Chrome Mobile,Default,Any
