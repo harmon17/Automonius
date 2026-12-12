@@ -1,0 +1,56 @@
+name: Run MobileContactE2E
+
+on:
+  workflow_dispatch:
+
+jobs:
+  run-mobile-e2e:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Build AutoTest package
+        run: mvn -B clean package -DskipTests
+
+      - name: Ensure Xvfb is available
+        run: |
+          if ! command -v xvfb-run >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y xvfb
+          fi
+
+      - name: Run MobileContactE2E test
+        run: |
+          mkdir -p runner
+          unzip -q Dist/target/autotest-*-setup.zip -d runner
+          APP_DIR="$(find runner -maxdepth 1 -mindepth 1 -type d | head -n 1)"
+          chmod +x "$APP_DIR/Run.command"
+
+          LINUX_CHROMEDRIVER="$(which chromedriver || true)"
+          if [ -n "$LINUX_CHROMEDRIVER" ]; then
+            cp "$LINUX_CHROMEDRIVER" "$APP_DIR/lib/Drivers/chromedriver"
+            cp "$LINUX_CHROMEDRIVER" "$APP_DIR/lib/Drivers/chromedriver.exe"
+          fi
+          chmod +x "$APP_DIR/lib/Drivers/"*
+
+          cd "$APP_DIR"
+          xvfb-run -a -s "-screen 0 1280x1024x24" ./Run.command -run -dont_launch_report -standalone_report -project_location "Projects/MobileContactE2E" -scenario "ContactListMobileE2E" -testcase "UserContactMobileE2E" -browser "Chrome Mobile"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-contact-e2e-results
+          path: |
+            runner/autotest-*/Projects/MobileContactE2E/Results/**
+            runner/autotest-*/log.txt
+          if-no-files-found: warn
