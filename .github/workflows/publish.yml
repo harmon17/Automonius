@@ -3,9 +3,20 @@ name: Run RestfulBookerE2E
 on:
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
 jobs:
   run-e2e:
     runs-on: ubuntu-latest
+    outputs:
+      has_report: ${{ steps.stage_pages.outputs.has_report }}
 
     steps:
       - name: Checkout repository
@@ -47,3 +58,47 @@ jobs:
             runner/autotest-*/Projects/RestfulBookerE2E/Results/**
             runner/autotest-*/log.txt
           if-no-files-found: warn
+
+      - name: Stage Latest report for GitHub Pages
+        id: stage_pages
+        if: always()
+        run: |
+          LATEST_DIR="$(find runner -path '*/Projects/RestfulBookerE2E/Results/*' -type d -name Latest | head -n 1)"
+          if [ -n "$LATEST_DIR" ] && [ -f "$LATEST_DIR/summary.html" ]; then
+            mkdir -p pages-site
+            cp -a "$LATEST_DIR"/. pages-site/
+            if [ ! -f pages-site/index.html ]; then
+              printf '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=./summary.html"><title>AutoTest Report</title></head><body><p>Redirecting to <a href="./summary.html">summary.html</a>...</p></body></html>\n' > pages-site/index.html
+            fi
+            touch pages-site/.nojekyll
+            echo "has_report=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_report=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload GitHub Pages artifact
+        if: always() && steps.stage_pages.outputs.has_report == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-site
+
+  deploy-pages:
+    name: Publish Interactive Report (GitHub Pages)
+    needs: [run-e2e]
+    if: always() && needs.run-e2e.outputs.has_report == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Link report in Workflow Summary
+        if: steps.deployment.outputs.page_url != ''
+        run: |
+          {
+            echo "## RestfulBookerE2E Interactive Report"
+            echo "- **View Report Online:** ${{ steps.deployment.outputs.page_url }}summary.html"
+          } >> "$GITHUB_STEP_SUMMARY"
