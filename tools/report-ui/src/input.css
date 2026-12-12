@@ -1,0 +1,209 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Local Offline Font Faces (bundled under media-ui-v1/fonts/) */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/ibm-plex-sans-latin-700-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/jetbrains-mono-latin-600-normal.woff2') format('woff2');
+}
+
+/* Theme CSS Variables (:root & [data-theme]) */
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --at-surface: #F6F7F9;
+  --at-card: #FFFFFF;
+  --at-card-high: #EEF1F5;
+  --at-hover: #F1F4F8;
+  --at-text: #0F172A;
+  --at-muted: #475569;
+  --at-border: #E3E6EB;
+  --at-border-strong: #CBD5E1;
+  --at-control-border: #7A889B;
+  --at-placeholder: #475569;
+  --at-accent: #0F766E;
+  --at-success: #15803D;
+  --at-error: #BE123C;
+  --at-warning: #B45309;
+  --at-info: #475569;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --at-surface: #0F1216;
+  --at-card: #151A21;
+  --at-card-high: #1B212A;
+  --at-hover: #1E2530;
+  --at-text: #E6EDF3;
+  --at-muted: #94A3B8;
+  --at-border: #232A34;
+  --at-border-strong: #334155;
+  --at-control-border: #64748B;
+  --at-placeholder: #94A3B8;
+  --at-accent: #14B8A6;
+  --at-success: #22C55E;
+  --at-error: #F43F5E;
+  --at-warning: #F59E0B;
+  --at-info: #94A3B8;
+}
+
+/* Accessible >=3:1 borders on interactive form controls & bordered buttons, and >=4.5:1 placeholders */
+:root[data-theme] input[type="text"]:not(:focus),
+:root[data-theme] input[type="search"]:not(:focus),
+:root[data-theme] input[type="checkbox"]:not(:focus),
+:root[data-theme] select:not(:focus),
+:root[data-theme] textarea:not(:focus),
+:root[data-theme] button.border:not(:focus),
+:root[data-theme] a.border:not(:focus) {
+  border-color: var(--at-control-border);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--at-placeholder);
+  opacity: 1;
+}
+
+[ng\:cloak], [ng-cloak], [data-ng-cloak], [x-ng-cloak], .ng-cloak, .x-ng-cloak {
+  display: none !important;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Visible keyboard focus rings everywhere */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--at-accent);
+  outline-offset: 2px;
+}
+
+/* Multiline safe step descriptions (converted from <br> + #CTAG to \n) */
+.at-prewrap {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Compact vs Comfortable table density */
+.at-density-compact td {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+.at-density-comfortable td {
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}
+
+/* Step target highlight on anchor jump */
+tr:target {
+  box-shadow: inset 3px 0 0 var(--at-accent);
+}
+
+/* Sortable column header button */
+.at-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+}
+
+/* Print stylesheet: light theme, no sidebar, plain-text links, no split rows */
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root[data-theme="light"] {
+    color-scheme: light !important;
+    --at-surface: #FFFFFF !important;
+    --at-card: #FFFFFF !important;
+    --at-text: #0F172A !important;
+    --at-muted: #475569 !important;
+    --at-border: #CBD5E1 !important;
+  }
+
+  aside#sidebar,
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+  }
+
+  * {
+    background-color: transparent !important;
+    color: #0F172A !important;
+    box-shadow: none !important;
+  }
+
+  a {
+    text-decoration: none !important;
+    color: #0F172A !important;
+  }
+
+  tr,
+  article,
+  section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+}

@@ -37,3 +37,4 @@ jdk-*/
 Resources/*.jar
 Resources/log_run.txt
 *.bak
+tools/report-ui/node_modules/

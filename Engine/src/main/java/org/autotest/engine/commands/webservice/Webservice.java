@@ -31,11 +31,16 @@ import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.URL;
-import java.io.OutputStreamWriter;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.nio.charset.StandardCharsets;
+import java.util.function.Consumer;
 import java.util.Collection;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.DocumentBuilder;
@@ -43,7 +48,6 @@ import javax.xml.xpath.XPath;
 import javax.xml.xpath.XPathConstants;
 import javax.xml.xpath.XPathFactory;
 import com.jayway.jsonpath.*;
-import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -353,19 +357,40 @@ public class Webservice extends General {
     }
 
     private void returnResponseDetails() throws IOException {
+        processResponse(key, httpConnections.get(key), body -> savePayload("response", body));
+    }
 
-        InputStreamReader reader = new InputStreamReader(httpConnections.get(key).getInputStream());
-        StringBuilder buf = new StringBuilder();
-        char[] cbuf = new char[2048];
-        int num;
-        while (-1 != (num = reader.read(cbuf))) {
-            buf.append(cbuf, 0, num);
+    static void processResponse(String requestKey, HttpURLConnection conn, Consumer<String> payloadSaver)
+            throws IOException {
+        int statusCode = conn.getResponseCode();
+        if (statusCode >= 400) {
+            String errBody = readStreamUtf8(conn.getErrorStream());
+            after.put(requestKey, Instant.now());
+            payloadSaver.accept(errBody);
+            try (InputStream in = conn.getInputStream()) {
+                throw new IOException("Server returned HTTP response code: " + statusCode + " for URL: " + conn.getURL());
+            }
         }
-	after.put(key, Instant.now());
-        savePayload("response", buf.toString());
-        responsebodies.put(key, buf.toString());
-        responsecodes.put(key, Integer.toString(httpConnections.get(key).getResponseCode()));
-        responsemessages.put(key, httpConnections.get(key).getResponseMessage());
+        String body = readStreamUtf8(conn.getInputStream());
+        after.put(requestKey, Instant.now());
+        payloadSaver.accept(body);
+        responsebodies.put(requestKey, body);
+        responsecodes.put(requestKey, Integer.toString(statusCode));
+        responsemessages.put(requestKey, conn.getResponseMessage());
+    }
+
+    static String readStreamUtf8(InputStream stream) throws IOException {
+        if (stream == null) {
+            return "";
+        }
+        try (InputStream in = stream; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buf = new byte[2048];
+            int n;
+            while ((n = in.read(buf)) != -1) {
+                out.write(buf, 0, n);
+            }
+            return out.toString(StandardCharsets.UTF_8);
+        }
     }
 
     @Action(object = ObjectType.WEBSERVICE, desc = "Store Header Element in Datasheet", input = InputType.YES, condition = InputType.YES)
@@ -635,9 +660,9 @@ public class Webservice extends General {
                 FileManager.mkdir(path);
                 File location = new File(FilePath.getCurrentResultsPath() + payloadFileName);
                 if (location.createNewFile()) {
-                    FileWriter writer = new FileWriter(location);
-                    writer.write(data);
-                    writer.close();
+                    try (OutputStreamWriter writer = new OutputStreamWriter(new FileOutputStream(location), StandardCharsets.UTF_8)) {
+                        writer.write(data);
+                    }
                 }
             }
         } catch (Exception e) {

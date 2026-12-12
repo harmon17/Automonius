@@ -28,6 +28,7 @@ import org.autotest.engine.reporting.impl.handlers.SummaryHandler;
 import org.autotest.engine.reporting.impl.html.bdd.CucumberReport;
 import org.autotest.engine.reporting.performance.PerformanceReport;
 import org.autotest.engine.reporting.performance.har.Har;
+import org.autotest.engine.reporting.util.CompanionJsWriter;
 import org.autotest.engine.reporting.util.DateTimeUtils;
 import org.autotest.engine.reporting.util.RDS;
 import org.autotest.engine.reporting.util.ReportUtils;
@@ -37,6 +38,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
@@ -70,6 +73,7 @@ public class HtmlSummaryHandler extends SummaryHandler implements PrimaryHandler
             perf = new PerformanceReport();
         }
         createReportIfNotExists(FilePath.getResultsPath());
+        ensureMediaUiAssets(FilePath.getResultsPath());
         AXE.reset();
     }
 
@@ -90,6 +94,40 @@ public class HtmlSummaryHandler extends SummaryHandler implements PrimaryHandler
             } catch (IOException ex) {
                 LOGGER.log(Level.SEVERE, null, ex);
             }
+        }
+    }
+
+    private void ensureMediaUiAssets(String path) {
+        File src = new File(FilePath.getReportUiResourcePath());
+        if (!src.isDirectory()) {
+            return;
+        }
+        File dest = new File(path + File.separator + "media-ui-v1");
+        if (needsMediaUiUpdate(src, dest)) {
+            try {
+                dest.mkdirs();
+                FileUtils.copyDirectory(src, dest);
+            } catch (IOException ex) {
+                LOGGER.log(Level.SEVERE, null, ex);
+            }
+        }
+    }
+
+    private boolean needsMediaUiUpdate(File src, File dest) {
+        if (!dest.isDirectory()) {
+            return true;
+        }
+        File srcVersion = new File(src, "version.txt");
+        File destVersion = new File(dest, "version.txt");
+        if (!srcVersion.isFile() || !destVersion.isFile()) {
+            return true;
+        }
+        try {
+            String srcVer = Files.readString(srcVersion.toPath(), StandardCharsets.UTF_8).trim();
+            String destVer = Files.readString(destVersion.toPath(), StandardCharsets.UTF_8).trim();
+            return !srcVer.equals(destVer);
+        } catch (IOException ex) {
+            return true;
         }
     }
 
@@ -199,6 +237,7 @@ public class HtmlSummaryHandler extends SummaryHandler implements PrimaryHandler
             }
             AXE.finishReports();
             createBddReport();
+            CompanionJsWriter.writeAll(new File(FilePath.getCurrentResultsPath()));
         } catch (Exception ex) {
             LOGGER.log(Level.SEVERE, ex.getMessage(), ex);
         }
@@ -212,6 +251,11 @@ public class HtmlSummaryHandler extends SummaryHandler implements PrimaryHandler
                 new File(FilePath.getCurrentResultsPath()));
         FileUtils.copyFileToDirectory(new File(FilePath.getDetailedHTMLPath()),
                 new File(FilePath.getCurrentResultsPath()));
+        File consoleTemplate = new File(FilePath.getConsoleHTMLPath());
+        if (consoleTemplate.isFile()) {
+            FileUtils.copyFileToDirectory(consoleTemplate,
+                    new File(FilePath.getCurrentResultsPath()));
+        }
         if (perf != null) {
             perf.exportReport();
             FileUtils.copyFileToDirectory(new File(FilePath.getPerfReportHTMLPath()),
@@ -222,19 +266,30 @@ public class HtmlSummaryHandler extends SummaryHandler implements PrimaryHandler
     private void createStandaloneHtmls() throws IOException {
 
         createReportIfNotExists(FilePath.getCurrentResultsPath());
+        ensureMediaUiAssets(FilePath.getCurrentResultsPath());
 
-        String summaryHtml = FileUtils.readFileToString(new File(FilePath.getSummaryHTMLPath()), Charset.defaultCharset());
-        summaryHtml = summaryHtml.replaceAll("../../../../media", "media");
-        FileUtils.writeStringToFile(new File(FilePath.getCurrentSummaryHTMLPath()), summaryHtml, Charset.defaultCharset());
+        String summaryHtml = FileUtils.readFileToString(new File(FilePath.getSummaryHTMLPath()), StandardCharsets.UTF_8);
+        summaryHtml = summaryHtml.replace("../../../../media-ui-v1", "media-ui-v1")
+                .replace("../../../../media", "media");
+        FileUtils.writeStringToFile(new File(FilePath.getCurrentSummaryHTMLPath()), summaryHtml, StandardCharsets.UTF_8);
 
-        String detailedHtml = FileUtils.readFileToString(new File(FilePath.getDetailedHTMLPath()), Charset.defaultCharset());
-        detailedHtml = detailedHtml.replaceAll("../../../../media", "media");
-        FileUtils.writeStringToFile(new File(FilePath.getCurrentDetailedHTMLPath()), detailedHtml, Charset.defaultCharset());
+        String detailedHtml = FileUtils.readFileToString(new File(FilePath.getDetailedHTMLPath()), StandardCharsets.UTF_8);
+        detailedHtml = detailedHtml.replace("../../../../media-ui-v1", "media-ui-v1")
+                .replace("../../../../media", "media");
+        FileUtils.writeStringToFile(new File(FilePath.getCurrentDetailedHTMLPath()), detailedHtml, StandardCharsets.UTF_8);
+
+        File consoleTemplate = new File(FilePath.getConsoleHTMLPath());
+        if (consoleTemplate.isFile()) {
+            String consoleHtml = FileUtils.readFileToString(consoleTemplate, StandardCharsets.UTF_8);
+            consoleHtml = consoleHtml.replace("../../../../media-ui-v1", "media-ui-v1")
+                    .replace("../../../../media", "media");
+            FileUtils.writeStringToFile(new File(FilePath.getCurrentConsoleHTMLPath()), consoleHtml, StandardCharsets.UTF_8);
+        }
 
         if (perf != null) {
             perf.exportReport();
             String perfHtml = FileUtils.readFileToString(new File(FilePath.getPerfReportHTMLPath()), Charset.defaultCharset());
-            perfHtml = perfHtml.replaceAll("../../../../media", "media");
+            perfHtml = perfHtml.replace("../../../../media", "media");
             FileUtils.writeStringToFile(new File(FilePath.getCurrentPerfReportHTMLPath()), perfHtml, Charset.defaultCharset());
 
         }

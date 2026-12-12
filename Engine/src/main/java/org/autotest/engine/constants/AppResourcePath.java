@@ -44,7 +44,9 @@ public class AppResourcePath {
     private final static String EXTENT_PDF = "extent.pdf";
     private final static String TC_REPORT_HTML = "testCase.html";
     private final static String DETAILED_HTML = "detailed.html";
+    private final static String CONSOLE_HTML = "console.html";
     private final static String PERF_HTML = "perfReport.html";
+    private final static String MEDIA_UI_V1 = "media-ui-v1";
     private final static String REPORT_HISTORY_HTML = "ReportHistory.html";
     private final static String REPORT_DATA = "data.js";
     private final static String REPORT_HISTORY_DATA = "reportHistory.js";
@@ -114,6 +116,10 @@ public class AppResourcePath {
         return getConfigurationPath() + File.separator + REPORT_TEMPLATE_FOLDER + File.separator + "media";
     }
 
+    public static String getReportUiResourcePath() {
+        return getConfigurationPath() + File.separator + REPORT_TEMPLATE_FOLDER + File.separator + MEDIA_UI_V1;
+    }
+
     public static String getMailReportTemplatePath() {
         return getConfigurationPath() + File.separator + REPORT_TEMPLATE_FOLDER + File.separator + "mailReport";
     }
@@ -140,6 +146,10 @@ public class AppResourcePath {
     
     public static String getDetailedHTMLPath() {
         return getReportTemplatePath() + File.separator + DETAILED_HTML;
+    }
+
+    public static String getConsoleHTMLPath() {
+        return getReportTemplatePath() + File.separator + CONSOLE_HTML;
     }
 
     public static String getTCReportTemplate() {
@@ -186,6 +196,10 @@ public class AppResourcePath {
 
     public static String getCurrentDetailedHTMLPath() {
         return getCurrentResultsPath() + File.separator + DETAILED_HTML;
+    }
+
+    public static String getCurrentConsoleHTMLPath() {
+        return getCurrentResultsPath() + File.separator + CONSOLE_HTML;
     }
 
     public static String getCurrentExtentReportPath() {
