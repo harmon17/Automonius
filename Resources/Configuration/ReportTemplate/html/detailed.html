@@ -309,9 +309,10 @@
                     <div ng-if="::(!row.step.isApi)" class="font-mono text-mono-sm at-prewrap" ng-class="row.step.statusMeta.isFail ? 'text-light-error dark:text-dark-error' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'" ng-bind="formatStepDesc(row.step)"></div>
                   </td>
                   <td class="px-gutter-md py-2">
-                    <span ng-class="row.step.statusMeta.pillClass" class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label text-label-sm">
+                    <span ng-class="row.step.statusMeta.pillClass" title="{{'Engine status: ' + row.step.status}}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label text-label-sm">
                       <svg ng-if="row.step.statusMeta.icon" class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{'#at-icon-' + row.step.statusMeta.icon}}"></use></svg>
                       <span ng-bind="::row.step.statusMeta.label"></span>
+                      <span ng-if="::row.step.statusMeta.subLabel" class="opacity-75 font-mono text-[10px]" ng-bind="::row.step.statusMeta.subLabel"></span>
                     </span>
                   </td>
                   <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="::row.step.shortTime"></td>
@@ -386,9 +387,27 @@
                   <td ng-if="row.kind === 'step'" class="px-gutter-md py-2 font-mono text-mono-sm font-medium" ng-bind="::row.step.action"></td>
                   <td ng-if="row.kind === 'step'" class="px-gutter-md py-2 text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="::(row.step.designName || row.step.rawDescription)"></td>
                   <td ng-if="row.kind === 'step'" ng-repeat="bv in browserViews track by bv.id" class="px-gutter-md py-2">
-                    <div ng-if="row.cells[bv.id]" class="flex flex-col gap-0.5">
-                      <span ng-class="row.cells[bv.id].statusMeta.pillClass" class="inline-flex w-fit items-center gap-1 px-2 py-0.5 rounded font-label text-label-sm" ng-bind="row.cells[bv.id].statusMeta.label"></span>
-                      <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="row.cells[bv.id].shortTime"></span>
+                    <div ng-if="row.cells[bv.id]" class="flex flex-col gap-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span ng-class="row.cells[bv.id].statusMeta.pillClass" title="{{'Engine status: ' + row.cells[bv.id].status}}" class="inline-flex w-fit items-center gap-1 px-2 py-0.5 rounded font-label text-label-sm">
+                          <svg ng-if="row.cells[bv.id].statusMeta.icon" class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{'#at-icon-' + row.cells[bv.id].statusMeta.icon}}"></use></svg>
+                          <span ng-bind="::row.cells[bv.id].statusMeta.label"></span>
+                          <span ng-if="::row.cells[bv.id].statusMeta.subLabel" class="opacity-75 font-mono text-[10px]" ng-bind="::row.cells[bv.id].statusMeta.subLabel"></span>
+                        </span>
+                        <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="row.cells[bv.id].shortTime"></span>
+                      </div>
+                      <div ng-if="row.cells[bv.id].isApi || row.cells[bv.id].hasScreenshot || row.cells[bv.id].hasComparison" class="flex flex-wrap items-center gap-1 no-print">
+                        <button ng-if="::row.cells[bv.id].isApi" type="button" ng-click="openEvidence(row.cells[bv.id], 'api', $event, bv)" title="View API message ({{bv.shortLabel}})" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline hover:border-light-primary dark:hover:border-dark-primary font-label text-[11px] text-light-on-surface dark:text-dark-on-surface">
+                          <svg class="w-3 h-3 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-braces"></use></svg>
+                          <span>View API message</span>
+                        </button>
+                        <button ng-if="::row.cells[bv.id].hasScreenshot" type="button" ng-click="openEvidence(row.cells[bv.id], 'screenshot', $event, bv)" aria-label="View screenshot for step {{::row.cells[bv.id].stepno}} on {{bv.shortLabel}}" title="View screenshot ({{bv.shortLabel}})" class="inline-flex items-center justify-center w-6 h-6 rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                          <svg class="w-3 h-3" aria-hidden="true"><use href="#at-icon-camera"></use></svg>
+                        </button>
+                        <button ng-if="::row.cells[bv.id].hasComparison" type="button" ng-click="openEvidence(row.cells[bv.id], 'comparison', $event, bv)" aria-label="Compare images for step {{::row.cells[bv.id].stepno}} on {{bv.shortLabel}}" title="Compare images ({{bv.shortLabel}})" class="inline-flex items-center justify-center w-6 h-6 rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                          <svg class="w-3 h-3" aria-hidden="true"><use href="#at-icon-columns-2"></use></svg>
+                        </button>
+                      </div>
                     </div>
                     <span ng-if="!row.cells[bv.id]" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">N/A</span>
                   </td>
@@ -443,10 +462,12 @@
       <div class="flex items-center gap-gutter-sm min-w-0">
         <span class="px-2 py-0.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline font-mono text-mono-sm tabular-nums" ng-bind="'Step #' + activeDrawerStep.stepno"></span>
         <h2 id="drawer-title" class="font-mono text-mono-md font-semibold truncate" ng-bind="activeDrawerStep.stepName"></h2>
-        <span ng-class="activeDrawerStep.statusMeta.pillClass" class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label text-label-sm">
+        <span ng-class="activeDrawerStep.statusMeta.pillClass" title="{{'Engine status: ' + activeDrawerStep.status}}" class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label text-label-sm shrink-0">
           <svg ng-if="activeDrawerStep.statusMeta.icon" class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{'#at-icon-' + activeDrawerStep.statusMeta.icon}}"></use></svg>
           <span ng-bind="activeDrawerStep.statusMeta.label"></span>
+          <span ng-if="activeDrawerStep.statusMeta.subLabel" class="opacity-75 font-mono text-[10px]" ng-bind="activeDrawerStep.statusMeta.subLabel"></span>
         </span>
+        <span ng-if="activeView === 'ALL' && activeDrawerBrowser" class="hidden sm:inline px-2 py-0.5 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate" ng-bind="activeDrawerBrowser"></span>
       </div>
 
       <div class="flex items-center gap-gutter-xs">

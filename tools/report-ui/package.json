@@ -6,7 +6,8 @@
   "scripts": {
     "build:css": "tailwindcss -i ./src/input.css -o ../../Resources/Configuration/ReportTemplate/media-ui-v1/css/report-ui.css --minify",
     "build:assets": "node ./scripts/copy-assets.js",
-    "build": "npm run build:assets && npm run build:css"
+    "build": "npm run build:assets && npm run build:css",
+    "test": "node ./test-metrics.js"
   },
   "devDependencies": {
     "@fontsource/ibm-plex-sans": "^5.1.1",

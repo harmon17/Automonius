@@ -76,6 +76,27 @@ Use `Configuration/SampleScript.java` as a starter template for custom Java comm
 
 ---
 
+## Report UI (`media-ui-v1`)
+
+Generated HTML reports (`summary.html`, `detailed.html`, `console.html`) use an offline Tailwind CSS + AngularJS 1.x bundle located under `Resources/Configuration/ReportTemplate/`:
+
+- **Assets & Templates Location**:
+  - Compiled CSS, offline fonts (`IBM Plex Sans`, `JetBrains Mono`), `angular.min.js`, inline Lucide SVG sprite (`report-icons.js`), and controllers live in `Resources/Configuration/ReportTemplate/media-ui-v1/`.
+  - Templates live in `Resources/Configuration/ReportTemplate/html/{summary,detailed,console}.html`.
+- **Rebuilding CSS**:
+  Runtime execution requires no Node.js. Only rebuild CSS after changing Tailwind classes or tokens:
+  ```bash
+  cd tools/report-ui
+  npm install
+  npm run build:css
+  ```
+- **Versioning & Redeployment**:
+  `Resources/Configuration/ReportTemplate/media-ui-v1/version.txt` controls deployment. At the end of a run, `HtmlSummaryHandler.ensureMediaUiAssets()` copies `media-ui-v1/` into `<Project>/Results/media-ui-v1/` when missing or when `version.txt` differs, while leaving legacy `Results/media/` untouched so older reports keep rendering. Passing `-standalone_report` copies `media-ui-v1/` into the run folder and rewrites `../../../../media-ui-v1` links to `media-ui-v1`.
+- **Phase 2 History Flag (`HISTORY_ENABLED`)**:
+  Cross-run history slots in `summary.html` and `detailed.html` are gated behind `AUTOTEST_CONFIG.HISTORY_ENABLED = false` in `Resources/Configuration/ReportTemplate/media-ui-v1/js/report-common.js`. Once `history.json` / `history-data.js` generation is enabled in Phase 2, switch `HISTORY_ENABLED` to `true`.
+
+---
+
 ## Contributing
 
 Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) before opening pull requests.

@@ -149,8 +149,7 @@
         var st = activeStep.status || 'DONE';
         var meta = global.ATStatus.getMeta(st);
         var msg = activeStep.messageLines.join('\n').trim();
-        var isHttpErr = (meta.bucket === 'DEBUG' && /HTTP\s+response\s+code:\s*[45]\d{2}/i.test(msg));
-        var isFailLike = meta.isFail || isHttpErr;
+        var isFailLike = !!meta.isFail;
         blocks.push({
           id: 'log-block-' + (blocks.length + 1),
           tcBanner: activeStep.tcBanner,

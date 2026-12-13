@@ -136,17 +136,21 @@
       isPassStep: true
     },
     DEBUG: {
-      bucket: 'DEBUG',
-      label: 'DEBUG',
-      pillClass: 'bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container',
-      barClass: 'bg-light-info dark:bg-dark-info opacity-60',
-      icon: 'info',
-      isFail: false,
+      bucket: 'FAIL',
+      label: 'FAIL',
+      rawStatus: 'DEBUG',
+      subLabel: 'DEBUG',
+      pillClass: 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container',
+      barClass: 'bg-light-error dark:bg-dark-error',
+      icon: 'x',
+      isFail: true,
       isPassStep: false
     },
     WARNING: {
       bucket: 'WARNING',
       label: 'WARNING',
+      rawStatus: 'WARNING',
+      subLabel: null,
       pillClass: 'bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container',
       barClass: 'bg-light-warning dark:bg-dark-warning',
       icon: 'alert-triangle',
@@ -156,6 +160,8 @@
     FAIL: {
       bucket: 'FAIL',
       label: 'FAIL',
+      rawStatus: 'FAIL',
+      subLabel: null,
       pillClass: 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container',
       barClass: 'bg-light-error dark:bg-dark-error',
       icon: 'x',
@@ -165,6 +171,8 @@
     FAILNS: {
       bucket: 'FAIL',
       label: 'FAIL',
+      rawStatus: 'FAILNS',
+      subLabel: 'FAILNS',
       pillClass: 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container',
       barClass: 'bg-light-error dark:bg-dark-error',
       icon: 'x',
@@ -475,16 +483,14 @@
       }
       if (s.statusMeta.isFail) {
         failures.push(s);
-      } else if (s.statusMeta.bucket === 'DEBUG' && (s.isApi || /error|exception|returned http response code/i.test(s.rawDescription))) {
-        failures.push(s);
       }
     });
 
     var passedSteps = counts.PASS + counts.COMPLETE + counts.DONE + counts.SCREENSHOT;
-    var failedSteps = counts.FAIL + (counts.FAIL === 0 && String(exe && exe.status).toUpperCase() === 'FAIL' ? counts.DEBUG : 0);
-    var computedStatus = (failedSteps > 0 || String(exe && exe.status).toUpperCase() === 'FAIL' || counts.total === 0)
+    var failedSteps = counts.FAIL;
+    var computedStatus = failedSteps > 0
       ? 'FAIL'
-      : 'PASS';
+      : (counts.total === 0 && String(exe && exe.status).toUpperCase() === 'FAIL' ? 'FAIL' : 'PASS');
 
     return {
       steps: steps,

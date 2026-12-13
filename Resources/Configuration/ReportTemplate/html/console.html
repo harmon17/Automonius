@@ -169,13 +169,12 @@
 
               <select ng-if="ui.viewMode === 'structured'" ng-model="ui.levelFilter" ng-change="applyFilters()" aria-label="Filter log level" class="px-gutter-sm py-1 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-label text-label-sm">
                 <option value="ALL">All levels</option>
-                <option value="FAIL">FAIL</option>
+                <option value="FAIL">FAIL (incl. DEBUG / FAILNS)</option>
                 <option value="WARNING">WARNING</option>
                 <option value="PASS">PASS</option>
                 <option value="COMPLETE">COMPLETE</option>
                 <option value="DONE">DONE</option>
                 <option value="SCREENSHOT">SCREENSHOT</option>
-                <option value="DEBUG">DEBUG</option>
               </select>
 
               <label class="inline-flex items-center gap-1.5 text-body-sm cursor-pointer">
@@ -241,8 +240,9 @@
                 </div>
 
                 <div class="flex items-start gap-2 min-w-0">
-                  <span ng-class="b.statusMeta.pillClass" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-label text-label-sm shrink-0">
-                    <span ng-bind="b.status"></span>
+                  <span ng-class="b.statusMeta.pillClass" title="{{'Engine status: ' + b.status}}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-label text-label-sm shrink-0">
+                    <span ng-bind="b.statusMeta.label"></span>
+                    <span ng-if="b.statusMeta.subLabel" class="opacity-75 font-mono text-[10px]" ng-bind="b.statusMeta.subLabel"></span>
                   </span>
                   <span ng-class="[b.isFailLike ? 'text-light-error dark:text-dark-error' : '', ui.wrapLines ? 'whitespace-pre-wrap break-all' : 'whitespace-pre overflow-x-auto']" class="min-w-0 flex-1" ng-bind="maskIfEnabled(b.message)"></span>
                 </div>

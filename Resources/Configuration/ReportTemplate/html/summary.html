@@ -157,7 +157,7 @@
               </span>
               <span ng-if="!summary.allPassed && summary.failedTests > 0" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-sm">
                 <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-x-circle"></use></svg>
-                <span ng-bind="summary.failedTests + ' FAILED'"></span>
+                <span ng-bind="summary.failedTests + (summary.failedTests === 1 ? ' failed test' : ' failed tests')"></span>
               </span>
               <span ng-if="!summary.allPassed && summary.failedTests === 0" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm">
                 <span>NO EXECUTIONS</span>
@@ -219,8 +219,9 @@
             </div>
             <div class="flex items-baseline justify-between gap-2 min-h-[30px]">
               <span class="kpi-value font-headline text-headline-lg tabular-nums leading-none" ng-class="summary.failedTests > 0 ? 'text-light-error dark:text-dark-error' : ''" ng-bind="summary.failedTests"></span>
-              <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="summary.failedSteps + ' failed ' + (summary.failedSteps === 1 ? 'step' : 'steps')"></span>
+              <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="summary.failedSteps + (summary.failedSteps === 1 ? ' failed step' : ' failed steps')"></span>
             </div>
+            <div ng-if="summary.failedTests > 0" class="font-body text-[11px] leading-tight text-light-on-error-container dark:text-dark-on-error-container tabular-nums" ng-bind="summary.failedTests + (summary.failedTests === 1 ? ' failed test' : ' failed tests')"></div>
             <div class="w-full h-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden mt-auto">
               <div class="h-full bg-light-error dark:bg-dark-error" ng-style="{ width: summary.failRateNum + '%' }"></div>
             </div>
@@ -274,7 +275,7 @@
             </div>
             <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
               <span ng-if="summary.failedTests === 0">All executed test cases completed with zero failing assertions.</span>
-              <span ng-if="summary.failedTests > 0" ng-bind="summary.failedSteps + ' failing ' + (summary.failedSteps === 1 ? 'step' : 'steps') + ' across ' + summary.failedTests + ' test ' + (summary.failedTests === 1 ? 'case' : 'cases') + '.'"></span>
+              <span ng-if="summary.failedTests > 0" ng-bind="summary.failedSteps + (summary.failedSteps === 1 ? ' failed step' : ' failed steps') + ' across ' + summary.failedTests + (summary.failedTests === 1 ? ' failed test' : ' failed tests') + '.'"></span>
               <span ng-if="summary.hasApiCalls"> Median API latency: <span class="font-mono text-light-on-surface dark:text-dark-on-surface" ng-bind="summary.medianApiLatency + ' ms'"></span>.</span>
             </p>
           </div>
@@ -300,7 +301,7 @@
           <div class="px-gutter-lg py-gutter-sm bg-light-error-container dark:bg-dark-error-container border-b border-light-error/30 dark:border-dark-error/30 flex flex-wrap items-center justify-between gap-gutter-sm">
             <div class="flex items-center gap-gutter-sm text-light-on-error-container dark:text-dark-on-error-container">
               <svg class="w-4 h-4" aria-hidden="true"><use href="#at-icon-alert-triangle"></use></svg>
-              <h2 class="font-headline text-title-sm" ng-bind="'Failures (' + summary.failures.length + ')'"></h2>
+              <h2 class="font-headline text-title-sm" ng-bind="'Failures (' + summary.failedSteps + (summary.failedSteps === 1 ? ' failed step' : ' failed steps') + ' across ' + summary.failedTests + (summary.failedTests === 1 ? ' failed test' : ' failed tests') + ')'"></h2>
             </div>
             <span class="font-mono text-mono-sm text-light-on-error-container dark:text-dark-on-error-container">Click any failure to jump to failing step</span>
           </div>
@@ -308,6 +309,10 @@
             <a ng-repeat="f in summary.failures | limitTo:25 track by $index" ng-href="{{f.href}}" class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover transition-colors duration-state-change">
               <div class="flex flex-wrap items-center gap-gutter-sm min-w-0">
                 <span class="font-body text-body-md font-medium text-light-primary dark:text-dark-primary" ng-bind="f.testcaseName"></span>
+                <span ng-class="f.statusMeta.pillClass" title="{{'Engine status: ' + f.status}}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-label text-label-sm shrink-0">
+                  <span ng-bind="f.statusMeta.label"></span>
+                  <span ng-if="f.statusMeta.subLabel" class="opacity-75 font-mono text-[10px]" ng-bind="f.statusMeta.subLabel"></span>
+                </span>
                 <span class="px-1.5 py-0.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm" ng-bind="'Step #' + f.stepno + ' · ' + f.stepName"></span>
                 <span class="font-mono text-mono-sm text-light-on-error-container dark:text-dark-on-error-container truncate max-w-2xl" ng-bind="f.description"></span>
               </div>

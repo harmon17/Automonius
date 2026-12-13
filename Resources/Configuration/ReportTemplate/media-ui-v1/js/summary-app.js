@@ -122,6 +122,8 @@
           browser: exe.browser,
           stepno: f.stepno,
           stepName: f.stepName,
+          status: f.status,
+          statusMeta: f.statusMeta,
           description: global.ATText.maskSecrets(f.rawDescription, true),
           href: 'detailed.html?' + $scope.getQParamTCLink(exe) + '#step-' + f.stepno
         });

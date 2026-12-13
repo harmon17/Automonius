@@ -144,7 +144,7 @@
             }
             if (enriched) {
               iterStepCount++;
-              enriched.failureInfo = (enriched.statusMeta.isFail || (enriched.isApi && enriched.statusMeta.bucket === 'DEBUG'))
+              enriched.failureInfo = enriched.statusMeta.isFail
                 ? parseFailureDetails(enriched)
                 : null;
               enriched.hasScreenshot = !!(enriched.link && !enriched.isApi && /\.(png|jpg|jpeg|gif|webp)$/i.test(enriched.link));
@@ -393,10 +393,10 @@
       $scope.cPlatformDisplay = ($scope.currentBrowserView && $scope.currentBrowserView.platformDisplay) || global.ATText.formatPlatformDisplay($scope.cDetails.platform);
       $scope.currentStats = ($scope.currentBrowserView && $scope.currentBrowserView.stats) || emptyStats;
 
-      // Build available status chips dynamically (always keep All; include statuses with count > 0)
+      // Build available status chips dynamically (always keep All; DEBUG & FAILNS grouped under FAIL)
       var c = $scope.currentStats.counts;
       var chips = [{ key: 'ALL', label: 'All', count: c.total }];
-      ['FAIL', 'WARNING', 'PASS', 'COMPLETE', 'DONE', 'SCREENSHOT', 'DEBUG'].forEach(function (k) {
+      ['FAIL', 'WARNING', 'PASS', 'COMPLETE', 'DONE', 'SCREENSHOT'].forEach(function (k) {
         if (c[k] > 0) {
           chips.push({ key: k, label: k, count: c[k] });
         }
@@ -411,10 +411,11 @@
       var MAX_SEGMENTS = 140;
       if (steps.length <= MAX_SEGMENTS) {
         return steps.map(function (s) {
+          var statusDesc = s.statusMeta.subLabel ? (s.statusMeta.label + ' · ' + s.statusMeta.subLabel) : s.statusMeta.label;
           return {
             stepno: s.stepno,
             barClass: s.statusMeta.barClass,
-            title: 'Step ' + s.stepno + ': ' + s.stepName + ' (' + s.status + ')'
+            title: 'Step ' + s.stepno + ': ' + s.stepName + ' (' + statusDesc + ')'
           };
         });
       }
@@ -488,7 +489,9 @@
         // First identify matching steps (when filtering, also keep their ancestor reusables visible)
         iter.items.forEach(function (item) {
           if (item.kind === 'step') {
-            var matches = stepMatchesFilters(item.step);
+            var matches = isGroup && item.cells
+              ? Object.keys(item.cells).some(function (k) { return item.cells[k] && stepMatchesFilters(item.cells[k]); })
+              : stepMatchesFilters(item.step);
             if (!filtering) {
               // Respect collapsed parent reusables when not filtering
               var hiddenByReusable = item.parentIds.some(function (pid) { return !!$scope.collapsedReusables[pid]; });
@@ -831,7 +834,7 @@
       } : null;
     }
 
-    $scope.openEvidence = function (step, tab, $event) {
+    $scope.openEvidence = function (step, tab, $event, browserView) {
       if (!step) return;
       if ($event && $event.currentTarget) {
         lastDrawerTrigger = $event.currentTarget;
@@ -839,9 +842,12 @@
         lastDrawerTrigger = document.activeElement;
       }
 
-      var apis = ($scope.currentStats && $scope.currentStats.steps ? $scope.currentStats.steps : []).filter(function (s) {
-        return !!s.isApi;
-      });
+      var targetBv = browserView || $scope.currentBrowserView;
+      var stepSource = (targetBv && targetBv.stats && targetBv.stats.steps)
+        ? targetBv.stats.steps
+        : ($scope.currentStats && $scope.currentStats.steps ? $scope.currentStats.steps : []);
+      var apis = stepSource.filter(function (s) { return !!s.isApi; });
+      $scope.activeDrawerBrowser = targetBv ? targetBv.shortLabel : '';
       $scope.drawerApiList = apis;
       $scope.drawerApiIndex = apis.indexOf(step);
       $scope.activeDrawerStep = step;
