@@ -1,4 +1,4 @@
-name: Run RestfulBookerE2E
+name: RestfulBookerE2E Module
 
 on:
   workflow_dispatch:
