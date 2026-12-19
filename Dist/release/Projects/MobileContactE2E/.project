@@ -1,0 +1,54 @@
+{
+  "id" : "MobileContactE2E",
+  "name" : "MobileContactE2E",
+  "version" : "1.3",
+  "attributes" : [ ],
+  "tags" : [ ],
+  "_meta" : [ {
+    "type" : "attribute",
+    "name" : "scenario",
+    "desc" : "High level classification of test requirement/cases grouped together",
+    "ref" : "org.autotest.datalib.model.Attribute",
+    "attributes" : [ ],
+    "tags" : [ ]
+  }, {
+    "type" : "tag",
+    "name" : "@smoke",
+    "desc" : "Non-exhaustive set of tests that aim at ensuring that the most important functions work",
+    "ref" : "org.autotest.datalib.model.Tag",
+    "attributes" : [ ],
+    "tags" : [ ]
+  }, {
+    "type" : "tag",
+    "name" : "@mobile",
+    "desc" : "Mobile viewport web UI verification",
+    "ref" : "org.autotest.datalib.model.Tag",
+    "attributes" : [ ],
+    "tags" : [ ]
+  }, {
+    "type" : "tag",
+    "name" : "@e2e",
+    "desc" : "End-to-end API + Mobile UI verification",
+    "ref" : "org.autotest.datalib.model.Tag",
+    "attributes" : [ ],
+    "tags" : [ ]
+  }, {
+    "type" : "scenario",
+    "name" : "ContactListMobileE2E",
+    "ref" : "org.autotest.datalib.model.Attribute",
+    "attributes" : [ ],
+    "tags" : [ ]
+  } ],
+  "data" : [ {
+    "id" : "ContactListMobileE2E#UserContactMobileE2E",
+    "name" : "UserContactMobileE2E",
+    "tags" : [ ],
+    "attributes" : [ {
+      "name" : "type",
+      "value" : "testcase"
+    }, {
+      "name" : "scenario",
+      "value" : "ContactListMobileE2E"
+    } ]
+  } ]
+}

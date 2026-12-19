@@ -1,0 +1,173 @@
+Run Information
+========================
+autotest.engine :  2.0
+java.runtime.name                          :  OpenJDK Runtime Environment
+java.version                               :  17.0.21.0.2
+java.home                                  :  C:\Program Files\Java\jdk-17.0.21.0.2
+os.name                                    :  Windows 11
+os.arch                                    :  amd64
+os.version                                 :  10.0
+file.encoding                              :  UTF-8
+========================
+Run Started on Sat Dec 19 11:00:22 AWST 2026
+
+Scenario         :  [EndToEndTests]
+TestCase         :  [ContactUsE2E]
+Browser          :  [Chrome]
+Browser Version  :  [null]
+Platform         :  [null]
+----------------------------------------------------------
+Initializing Report
+Running Iteration :  [Single]
+
+===================================================================================================
+
+Step:1  |  Object:Browser  |  Action:Open  |  Input:ContactData:Url  |  Condition:  | @19-Dec-2026 11:00:24.024
+[DONE]   | Opened Url: https://automationintesting.online
+
+
+===================================================================================================
+
+Step:2  |  Object:Browser  |  Action:maximize  |  Input:  |  Condition:  | @19-Dec-2026 11:00:24.024
+[DONE]   |  Window is maximized 
+
+
+===================================================================================================
+
+Step:3  |  Object:ContactName  |  Action:waitForElementToBeVisible  |  Input:  |  Condition:  | @19-Dec-2026 11:00:24.024
+[DONE]   | 'ContactName' Element becomes visible in stipulated time
+
+
+===================================================================================================
+
+Step:4  |  Object:ContactName  |  Action:executeEval  |  Input:@arguments[0].scrollIntoView({block:'center'});  |  Condition:  | @19-Dec-2026 11:00:24.024
+[DONE]   | Javascript executed
+
+
+===================================================================================================
+
+Step:5  |  Object:Browser  |  Action:pause  |  Input:@800  |  Condition:  | @19-Dec-2026 11:00:25.025
+[DONE]   | Thread sleep for '800
+
+
+===================================================================================================
+
+Step:6  |  Object:ContactName  |  Action:Set  |  Input:ContactData:Name  |  Condition:  | @19-Dec-2026 11:00:25.025
+[DONE]   | Entered Text 'CITS Auto Tester' on 'ContactName'
+
+
+===================================================================================================
+
+Step:7  |  Object:ContactEmail  |  Action:Set  |  Input:ContactData:Email  |  Condition:  | @19-Dec-2026 11:00:25.025
+[DONE]   | Entered Text 'cits.e2e@example.com' on 'ContactEmail'
+
+
+===================================================================================================
+
+Step:8  |  Object:ContactPhone  |  Action:Set  |  Input:ContactData:Phone  |  Condition:  | @19-Dec-2026 11:00:26.026
+[DONE]   | Entered Text '01234567890' on 'ContactPhone'
+
+
+===================================================================================================
+
+Step:9  |  Object:ContactSubject  |  Action:Set  |  Input:ContactData:Subject  |  Condition:  | @19-Dec-2026 11:00:26.026
+[DONE]   | Entered Text 'CITS E2E Verification' on 'ContactSubject'
+
+
+===================================================================================================
+
+Step:10  |  Object:ContactDescription  |  Action:Set  |  Input:ContactData:Description  |  Condition:  | @19-Dec-2026 11:00:26.026
+[DONE]   | Entered Text 'Automated UI submission verified via backend API in CITS 2.0.' on 'ContactDescription'
+
+
+===================================================================================================
+
+Step:11  |  Object:SubmitContact  |  Action:executeEval  |  Input:@arguments[0].scrollIntoView({block:'center'});  |  Condition:  | @19-Dec-2026 11:00:26.026
+[DONE]   | Javascript executed
+
+
+===================================================================================================
+
+Step:12  |  Object:Browser  |  Action:pause  |  Input:@1000  |  Condition:  | @19-Dec-2026 11:00:27.027
+[DONE]   | Thread sleep for '1000
+
+
+===================================================================================================
+
+Step:13  |  Object:SubmitContact  |  Action:Click  |  Input:  |  Condition:  | @19-Dec-2026 11:00:27.027
+[DONE]   | Clicking on SubmitContact
+
+
+===================================================================================================
+
+Step:14  |  Object:ConfirmationHeading  |  Action:waitForElementToBeVisible  |  Input:  |  Condition:  | @19-Dec-2026 11:00:27.027
+[DONE]   | 'ConfirmationHeading' Element becomes visible in stipulated time
+
+
+===================================================================================================
+
+Step:15  |  Object:ConfirmationHeading  |  Action:assertElementDisplayed  |  Input:  |  Condition:  | @19-Dec-2026 11:00:27.027
+[PASS]   | Element [ConfirmationHeading] is Displayed
+
+
+===================================================================================================
+
+Step:16  |  Object:Browser  |  Action:assertTextPresentInPage  |  Input:ContactData:ExpectedConfirm  |  Condition:  | @19-Dec-2026 11:00:32.032
+[PASS]   | Expected text 'Thanks for getting in touch' is  present in the page
+
+
+===================================================================================================
+
+Step:17  |  Object:Browser  |  Action:pause  |  Input:@2000  |  Condition:  | @19-Dec-2026 11:00:39.039
+[DONE]   | Thread sleep for '2000
+
+
+===================================================================================================
+
+Step:18  |  Object:Webservice  |  Action:setEndPoint  |  Input:@https://automationintesting.online/api/message  |  Condition:  | @19-Dec-2026 11:00:39.039
+[DONE]   | End point set : https://automationintesting.online/api/message
+
+
+===================================================================================================
+
+Step:19  |  Object:Webservice  |  Action:getRestRequest  |  Input:  |  Condition:  | @19-Dec-2026 11:00:39.039
+[COMPLETE]   | Response received in : [461ms] with Status code  : 200
+
+
+===================================================================================================
+
+Step:20  |  Object:Webservice  |  Action:assertResponseCode  |  Input:@200  |  Condition:  | @19-Dec-2026 11:00:39.039
+[PASS]   | Status code is : 200
+
+
+===================================================================================================
+
+Step:21  |  Object:Webservice  |  Action:assertResponsebodycontains  |  Input:ContactData:Name  |  Condition:  | @19-Dec-2026 11:00:39.039
+[PASS]   | Response body contains : CITS Auto Tester
+
+
+===================================================================================================
+
+Step:22  |  Object:Webservice  |  Action:assertResponsebodycontains  |  Input:ContactData:Subject  |  Condition:  | @19-Dec-2026 11:00:39.039
+[PASS]   | Response body contains : CITS E2E Verification
+
+
+===================================================================================================
+
+Step:23  |  Object:Webservice  |  Action:storeResponseBodyInDataSheet  |  Input:ContactData:ApiResponse  |  Condition:  | @19-Dec-2026 11:00:39.039
+[DONE]   | Response body is stored in ContactData:ApiResponse
+
+
+===================================================================================================
+
+Step:24  |  Object:Webservice  |  Action:closeConnection  |  Input:  |  Condition:  | @19-Dec-2026 11:00:39.039
+[DONE]   | Connection is closed
+
+---------------------------------------------------
+Testcase Name        : EndToEndTests:ContactUsE2E
+Executed Steps       : 24
+Passed Steps         : 23
+Failed Steps         : 0
+Time Taken           : 00:00:17
+---------------------------------------------------
+

@@ -1,7 +1,0 @@
-{
-  "search.exclude": {
-    "**/target/**": true,
-    "Dist/release/**": true,
-    "jdk-*/**": true
-  }
-}

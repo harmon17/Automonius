@@ -1,0 +1,1 @@
+{"user":{"_id":"6b24bd16ee2847001541a9c9","firstName":"Mobile","lastName":"Tester","email":"autotest.40558511@example.com","__v":1},"token":"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjI0YmQxNmVlMjg0NzAwMTU0MWE5YzkiLCJpYXQiOjE3OTc1Njk4MTR9.x2atfPh4vVaLvBzPfqoe-hcPB4YrAmKrEq_sAt-qMr8"}

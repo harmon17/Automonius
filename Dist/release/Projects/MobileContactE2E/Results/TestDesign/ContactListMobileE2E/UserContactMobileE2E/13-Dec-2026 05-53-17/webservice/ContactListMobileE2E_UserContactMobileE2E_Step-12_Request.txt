@@ -1,0 +1,1 @@
+{"firstName":"Ava","lastName":"Sterling","birthdate":"1992-05-14","email":"ava.sterling@example.com","phone":"8005551234","street1":"123 Mobile Way","city":"Austin","stateProvince":"TX","postalCode":"78701","country":"USA"}

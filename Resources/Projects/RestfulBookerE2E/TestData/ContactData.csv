@@ -1,2 +1,0 @@
-Scenario,Flow,Iteration,SubIteration,Url,Name,Email,Phone,Subject,Description,ExpectedConfirm,ApiResponse
-EndToEndTests,ContactUsE2E,1,1,https://automationintesting.online,CITS Auto Tester,cits.e2e@example.com,01234567890,CITS E2E Verification,Automated UI submission verified via backend API in CITS 2.0.,Thanks for getting in touch,"{""messages"":[{""id"":1,""name"":""James Dean"",""read"":false,""subject"":""Booking enquiry""},{""id"":2,""name"":""CITS Auto Tester"",""read"":false,""subject"":""CITS E2E Verification""}]}"

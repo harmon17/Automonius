@@ -1,0 +1,257 @@
+Run Information
+========================
+autotest.engine :  2.0
+java.runtime.name                          :  OpenJDK Runtime Environment
+java.version                               :  17.0.21.0.2
+java.home                                  :  C:\Program Files\Java\jdk-17.0.21.0.2
+os.name                                    :  Windows 11
+os.arch                                    :  amd64
+os.version                                 :  10.0
+file.encoding                              :  UTF-8
+========================
+Run Started on Sun Dec 13 05:53:17 AWST 2026
+
+Scenario         :  [ContactListMobileE2E]
+TestCase         :  [UserContactMobileE2E]
+Browser          :  [Chrome]
+Browser Version  :  [null]
+Platform         :  [null]
+----------------------------------------------------------
+Initializing Report
+Running Iteration :  [Single]
+
+===================================================================================================
+
+Step:1  |  Object:Browser  |  Action:AddVar  |  Input:=Concat(autotest.,=Round(=Random(8)),@example.com)  |  Condition:%userEmail%  | @13-Dec-2026 05:53:18.018
+[DONE]   | Variable %userEmail% added with value autotest.55947308@example.com
+
+
+===================================================================================================
+
+Step:2  |  Object:Webservice  |  Action:setEndPoint  |  Input:@https://thinking-tester-contact-list.herokuapp.com/users  |  Condition:  | @13-Dec-2026 05:53:18.018
+[DONE]   | End point set : https://thinking-tester-contact-list.herokuapp.com/users
+
+
+===================================================================================================
+
+Step:3  |  Object:Webservice  |  Action:addHeader  |  Input:@Content-Type=application/json  |  Condition:  | @13-Dec-2026 05:53:18.018
+[DONE]   | Header added Content-Type=application/json
+
+
+===================================================================================================
+
+Step:4  |  Object:Webservice  |  Action:postRestRequest  |  Input:@{"firstName":"{ContactData:UserFirstName}","lastName":"{ContactData:UserLastName}","email":"%userEmail%","password":"{ContactData:UserPassword}"}  |  Condition:  | @13-Dec-2026 05:53:19.019
+[COMPLETE]   | Response received in : [900ms] with Status code  : 201
+
+
+===================================================================================================
+
+Step:5  |  Object:Webservice  |  Action:assertResponseCode  |  Input:@201  |  Condition:  | @13-Dec-2026 05:53:19.019
+[PASS]   | Status code is : 201
+
+
+===================================================================================================
+
+Step:6  |  Object:Webservice  |  Action:storeJSONelement  |  Input:@$.token  |  Condition:%token%  | @13-Dec-2026 05:53:19.019
+[DONE]   | JSON element value stored
+
+
+===================================================================================================
+
+Step:7  |  Object:Webservice  |  Action:storeJSONelementInDataSheet  |  Input:ContactData:AuthToken  |  Condition:$.token  | @13-Dec-2026 05:53:19.019
+[DONE]   | Element text [eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjFkYzI1M2NkN2YxNDAwMTU5MjM5MWIiLCJpYXQiOjE3OTcxMTI0MDN9.kt1hpdZo05kL8TGVzZQ4AQjLF3FF-a6uczJ_651_chk] is stored in ContactData:AuthToken
+
+
+===================================================================================================
+
+Step:8  |  Object:Webservice  |  Action:closeConnection  |  Input:  |  Condition:  | @13-Dec-2026 05:53:19.019
+[DONE]   | Connection is closed
+
+
+===================================================================================================
+
+Step:9  |  Object:Webservice  |  Action:setEndPoint  |  Input:@https://thinking-tester-contact-list.herokuapp.com/contacts  |  Condition:  | @13-Dec-2026 05:53:19.019
+[DONE]   | End point set : https://thinking-tester-contact-list.herokuapp.com/contacts
+
+
+===================================================================================================
+
+Step:10  |  Object:Webservice  |  Action:addHeader  |  Input:@Content-Type=application/json  |  Condition:  | @13-Dec-2026 05:53:19.019
+[DONE]   | Header added Content-Type=application/json
+
+
+===================================================================================================
+
+Step:11  |  Object:Webservice  |  Action:addHeader  |  Input:@Authorization=Bearer %token%  |  Condition:  | @13-Dec-2026 05:53:19.019
+[DONE]   | Header added Authorization=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjFkYzI1M2NkN2YxNDAwMTU5MjM5MWIiLCJpYXQiOjE3OTcxMTI0MDN9.kt1hpdZo05kL8TGVzZQ4AQjLF3FF-a6uczJ_651_chk
+
+
+===================================================================================================
+
+Step:12  |  Object:Webservice  |  Action:postRestRequest  |  Input:@{"firstName":"{ContactData:ContactFirstName}","lastName":"{ContactData:ContactLastName}","birthdate":"{ContactData:Birthdate}","email":"{ContactData:ContactEmail}","phone":"{ContactData:Phone}","street1":"{ContactData:Street1}","city":"{ContactData:City}","stateProvince":"{ContactData:StateProvince}","postalCode":"{ContactData:PostalCode}","country":"{ContactData:Country}"}  |  Condition:  | @13-Dec-2026 05:53:19.019
+[COMPLETE]   | Response received in : [269ms] with Status code  : 201
+
+
+===================================================================================================
+
+Step:13  |  Object:Webservice  |  Action:assertResponseCode  |  Input:@201  |  Condition:  | @13-Dec-2026 05:53:19.019
+[PASS]   | Status code is : 201
+
+
+===================================================================================================
+
+Step:14  |  Object:Webservice  |  Action:assertJSONelementEquals  |  Input:ContactData:ContactFirstName  |  Condition:$.firstName  | @13-Dec-2026 05:53:19.019
+[PASS]   | Element text [Ava] is as expected
+
+
+===================================================================================================
+
+Step:15  |  Object:Webservice  |  Action:assertJSONelementEquals  |  Input:ContactData:ContactLastName  |  Condition:$.lastName  | @13-Dec-2026 05:53:19.019
+[PASS]   | Element text [Sterling] is as expected
+
+
+===================================================================================================
+
+Step:16  |  Object:Webservice  |  Action:assertJSONelementEquals  |  Input:ContactData:ContactEmail  |  Condition:$.email  | @13-Dec-2026 05:53:19.019
+[PASS]   | Element text [ava.sterling@example.com] is as expected
+
+
+===================================================================================================
+
+Step:17  |  Object:Webservice  |  Action:storeJSONelementInDataSheet  |  Input:ContactData:ContactId  |  Condition:$._id  | @13-Dec-2026 05:53:19.019
+[DONE]   | Element text [6b1dc254cd7f14001592391d] is stored in ContactData:ContactId
+
+
+===================================================================================================
+
+Step:18  |  Object:Webservice  |  Action:storeResponseBodyInDataSheet  |  Input:ContactData:ApiResponse  |  Condition:  | @13-Dec-2026 05:53:19.019
+[DONE]   | Response body is stored in ContactData:ApiResponse
+
+
+===================================================================================================
+
+Step:19  |  Object:Webservice  |  Action:closeConnection  |  Input:  |  Condition:  | @13-Dec-2026 05:53:19.019
+[DONE]   | Connection is closed
+
+
+===================================================================================================
+
+Step:20  |  Object:Browser  |  Action:Open  |  Input:ContactData:BaseUrl  |  Condition:  | @13-Dec-2026 05:53:20.020
+[DONE]   | Opened Url: https://thinking-tester-contact-list.herokuapp.com
+
+
+===================================================================================================
+
+Step:21  |  Object:EmailInput  |  Action:waitForElementToBeVisible  |  Input:  |  Condition:  | @13-Dec-2026 05:53:20.020
+[DONE]   | 'EmailInput' Element becomes visible in stipulated time
+
+
+===================================================================================================
+
+Step:22  |  Object:EmailInput  |  Action:Set  |  Input:@%userEmail%  |  Condition:  | @13-Dec-2026 05:53:20.020
+[DONE]   | Entered Text 'autotest.55947308@example.com' on 'EmailInput'
+
+
+===================================================================================================
+
+Step:23  |  Object:PasswordInput  |  Action:Set  |  Input:ContactData:UserPassword  |  Condition:  | @13-Dec-2026 05:53:21.021
+[DONE]   | Entered Text 'Password123!' on 'PasswordInput'
+
+
+===================================================================================================
+
+Step:24  |  Object:SubmitButton  |  Action:Click  |  Input:  |  Condition:  | @13-Dec-2026 05:53:21.021
+[DONE]   | Clicking on SubmitButton
+
+
+===================================================================================================
+
+Step:25  |  Object:ContactTable  |  Action:waitForElementToBeVisible  |  Input:  |  Condition:  | @13-Dec-2026 05:53:22.022
+[DONE]   | 'ContactTable' Element becomes visible in stipulated time
+
+
+===================================================================================================
+
+Step:26  |  Object:FirstContactRow  |  Action:waitForElementToBeVisible  |  Input:  |  Condition:  | @13-Dec-2026 05:53:22.022
+[DONE]   | 'FirstContactRow' Element becomes visible in stipulated time
+
+
+===================================================================================================
+
+Step:27  |  Object:ContactTable  |  Action:assertElementTextContains  |  Input:ContactData:ContactFirstName  |  Condition:  | @13-Dec-2026 05:53:22.022
+[PASS]   | ContactTable's Text CONTAINS Ava 
+
+
+===================================================================================================
+
+Step:28  |  Object:ContactTable  |  Action:assertElementTextContains  |  Input:ContactData:ContactEmail  |  Condition:  | @13-Dec-2026 05:53:24.024
+[PASS]   | ContactTable's Text CONTAINS ava.sterling@example.com 
+
+
+===================================================================================================
+
+Step:29  |  Object:FirstContactRow  |  Action:Click  |  Input:  |  Condition:  | @13-Dec-2026 05:53:25.025
+[DONE]   | Clicking on FirstContactRow
+
+
+===================================================================================================
+
+Step:30  |  Object:FirstNameValue  |  Action:waitForElementToContainText  |  Input:ContactData:ContactFirstName  |  Condition:  | @13-Dec-2026 05:53:26.026
+[DONE]   | 'FirstNameValue' Element contained the text: Ava in stipulated Time
+
+
+===================================================================================================
+
+Step:31  |  Object:FirstNameValue  |  Action:assertElementTextContains  |  Input:ContactData:ContactFirstName  |  Condition:  | @13-Dec-2026 05:53:26.026
+[PASS]   | FirstNameValue's Text CONTAINS Ava 
+
+
+===================================================================================================
+
+Step:32  |  Object:LastNameValue  |  Action:assertElementTextContains  |  Input:ContactData:ContactLastName  |  Condition:  | @13-Dec-2026 05:53:27.027
+[PASS]   | LastNameValue's Text CONTAINS Sterling 
+
+
+===================================================================================================
+
+Step:33  |  Object:EmailValue  |  Action:assertElementTextContains  |  Input:ContactData:ContactEmail  |  Condition:  | @13-Dec-2026 05:53:28.028
+[PASS]   | EmailValue's Text CONTAINS ava.sterling@example.com 
+
+
+===================================================================================================
+
+Step:34  |  Object:Webservice  |  Action:setEndPoint  |  Input:@https://thinking-tester-contact-list.herokuapp.com/users/me  |  Condition:  | @13-Dec-2026 05:53:29.029
+[DONE]   | End point set : https://thinking-tester-contact-list.herokuapp.com/users/me
+
+
+===================================================================================================
+
+Step:35  |  Object:Webservice  |  Action:addHeader  |  Input:@Authorization=Bearer %token%  |  Condition:  | @13-Dec-2026 05:53:29.029
+[DONE]   | Header added Authorization=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjFkYzI1M2NkN2YxNDAwMTU5MjM5MWIiLCJpYXQiOjE3OTcxMTI0MDN9.kt1hpdZo05kL8TGVzZQ4AQjLF3FF-a6uczJ_651_chk
+
+
+===================================================================================================
+
+Step:36  |  Object:Webservice  |  Action:deleteRestRequest  |  Input:  |  Condition:  | @13-Dec-2026 05:53:30.030
+[COMPLETE]   | Response received in : [795ms] with Status code  : 200
+
+
+===================================================================================================
+
+Step:37  |  Object:Webservice  |  Action:assertResponseCode  |  Input:@200  |  Condition:  | @13-Dec-2026 05:53:30.030
+[PASS]   | Status code is : 200
+
+
+===================================================================================================
+
+Step:38  |  Object:Webservice  |  Action:closeConnection  |  Input:  |  Condition:  | @13-Dec-2026 05:53:30.030
+[DONE]   | Connection is closed
+
+---------------------------------------------------
+Testcase Name        : ContactListMobileE2E:UserContactMobileE2E
+Executed Steps       : 38
+Passed Steps         : 35
+Failed Steps         : 0
+Time Taken           : 00:00:12
+---------------------------------------------------
+

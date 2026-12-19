@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="consoleReport" ng-cloak>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Console Log — AutoTest</title>
+  <link rel="icon" type="image/png" href="../../../../media-ui-v1/images/favicon.png">
+
+  <!-- Pre-paint theme initialization: applies dark/light/system before first paint -->
+  <script>
+    (function () {
+      var mode = 'system';
+      try {
+        var stored = localStorage.getItem('autotest.report.theme');
+        if (stored === 'light' || stored === 'dark' || stored === 'system') mode = stored;
+      } catch (e) {}
+      var isDark = mode === 'dark';
+      if (mode === 'system') {
+        try { isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { isDark = false; }
+      }
+      var root = document.documentElement;
+      if (isDark) root.classList.add('dark'); else root.classList.remove('dark');
+      root.setAttribute('data-theme', isDark ? 'dark' : 'light');
+    })();
+  </script>
+
+  <link rel="stylesheet" href="../../../../media-ui-v1/css/report-ui.css">
+  <script src="data.js"></script>
+  <script src="../../../../media-ui-v1/js/angular.min.js"></script>
+  <script src="../../../../media-ui-v1/js/report-icons.js"></script>
+  <script src="../../../../media-ui-v1/js/report-common.js"></script>
+  <script src="../../../../media-ui-v1/js/console-app.js"></script>
+</head>
+<body ng-controller="ConsoleLogCtrl" class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-theme-switch">
+  <div class="min-h-screen flex">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" ng-class="sidebarCollapsed ? 'w-14' : 'w-56'" class="shrink-0 bg-light-surface-container dark:bg-dark-surface-container border-r border-light-outline dark:border-dark-outline flex flex-col min-h-screen transition-all duration-state-change no-print">
+      <div class="h-13 px-gutter-md py-gutter-md border-b border-light-outline dark:border-dark-outline flex items-center justify-between gap-2">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <div class="w-6 h-6 rounded bg-light-primary dark:bg-dark-primary flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5 text-light-on-primary dark:text-dark-on-primary" aria-hidden="true"><use href="#at-icon-terminal"></use></svg>
+          </div>
+          <span ng-if="!sidebarCollapsed" class="font-headline text-title-sm tracking-tight truncate">AutoTest</span>
+        </div>
+        <button type="button" ng-click="toggleSidebar()" aria-label="{{sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}}" class="p-1 rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+          <svg class="w-4 h-4" aria-hidden="true"><use ng-attr-href="{{sidebarCollapsed ? '#at-icon-panel-left-open' : '#at-icon-panel-left-close'}}"></use></svg>
+        </button>
+      </div>
+
+      <nav aria-label="Primary navigation" class="flex-1 p-gutter-sm flex flex-col gap-gutter-xs">
+        <a href="summary.html" title="Summary" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-layout-dashboard"></use></svg>
+          <span ng-if="!sidebarCollapsed" class="truncate">Summary</span>
+        </a>
+        <a ng-href="{{detailHref}}" title="Test Cases" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-list-checks"></use></svg>
+          <span ng-if="!sidebarCollapsed" class="truncate">Test Cases</span>
+        </a>
+        <a href="console.html" aria-current="page" title="Console Log" class="relative flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">
+          <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-light-primary dark:bg-dark-primary rounded-r"></span>
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-scroll-text"></use></svg>
+          <span ng-if="!sidebarCollapsed" class="truncate">Console Log</span>
+        </a>
+        <a ng-if="axeReport" href="aXeReport/aXe.html" target="_blank" rel="noopener noreferrer" title="Accessibility (aXe)" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-accessibility"></use></svg>
+          <span ng-if="!sidebarCollapsed" class="truncate">Accessibility (aXe)</span>
+        </a>
+        <a ng-if="bddReport" ng-href="{{bddHref}}" target="_blank" rel="noopener noreferrer" title="BDD Report" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-file-code-2"></use></svg>
+          <span ng-if="!sidebarCollapsed" class="truncate">BDD Report</span>
+        </a>
+        <a ng-if="perfReport" href="perfReport.html" target="_blank" rel="noopener noreferrer" title="Performance" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-gauge"></use></svg>
+          <span ng-if="!sidebarCollapsed" class="truncate">Performance</span>
+        </a>
+      </nav>
+
+      <div ng-if="!sidebarCollapsed" class="p-gutter-md border-t border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted flex items-center justify-between">
+        <span>Engine v2.0</span>
+        <span class="truncate ml-2" ng-bind="DetailsMeta.projectName"></span>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 h-13 px-gutter-xl py-gutter-sm bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline dark:border-dark-outline flex items-center justify-between gap-gutter-lg">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-sm text-body-sm min-w-0">
+          <a href="summary.html" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:underline truncate" ng-bind="RunTitle"></a>
+          <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0" aria-hidden="true"><use href="#at-icon-chevron-right"></use></svg>
+          <span class="font-label text-label-md shrink-0" ng-bind="isTcLog ? (targetTC + ' Log') : 'Console Log'"></span>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm no-print">
+          <span ng-if="DetailsMeta.startTime" class="hidden lg:inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-clock"></use></svg>
+            <span ng-bind="DetailsMeta.startTime"></span>
+          </span>
+
+          <!-- Theme Selector -->
+          <div id="theme-menu-wrap" class="relative">
+            <button id="theme-toggle" type="button" ng-click="themeMenuOpen = !themeMenuOpen" aria-label="Theme settings" aria-haspopup="menu" aria-expanded="{{themeMenuOpen ? 'true' : 'false'}}" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover transition-colors duration-state-change">
+              <svg class="w-4 h-4 hidden dark:block" aria-hidden="true"><use href="#at-icon-sun"></use></svg>
+              <svg class="w-4 h-4 block dark:hidden" aria-hidden="true"><use href="#at-icon-moon"></use></svg>
+            </button>
+            <div id="theme-popover" ng-if="themeMenuOpen" role="menu" aria-label="Theme mode" class="absolute right-0 mt-1.5 w-40 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-1 z-40 flex flex-col gap-0.5">
+              <button type="button" role="menuitemradio" aria-checked="{{themeMode === 'light' ? 'true' : 'false'}}" ng-click="setThemeMode('light')" class="flex items-center justify-between px-2.5 py-1.5 rounded text-body-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-left">
+                <span class="inline-flex items-center gap-2"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-sun"></use></svg> Light</span>
+                <svg ng-if="themeMode === 'light'" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-check"></use></svg>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="{{themeMode === 'dark' ? 'true' : 'false'}}" ng-click="setThemeMode('dark')" class="flex items-center justify-between px-2.5 py-1.5 rounded text-body-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-left">
+                <span class="inline-flex items-center gap-2"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-moon"></use></svg> Dark</span>
+                <svg ng-if="themeMode === 'dark'" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-check"></use></svg>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="{{themeMode === 'system' ? 'true' : 'false'}}" ng-click="setThemeMode('system')" class="flex items-center justify-between px-2.5 py-1.5 rounded text-body-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-left">
+                <span class="inline-flex items-center gap-2"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-monitor"></use></svg> System</span>
+                <svg ng-if="themeMode === 'system'" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-check"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" ng-click="printReport()" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-label text-label-md hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover transition-colors duration-state-change">
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-printer"></use></svg>
+            <span>Print / PDF</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1440px] mx-auto p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Collapsible Run Information Card -->
+        <section ng-if="runInfo.fields.length > 0 || runInfo.meta.length > 0" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md">
+          <button type="button" ng-click="ui.runInfoExpanded = !ui.runInfoExpanded" class="w-full px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-2 text-left">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <svg class="w-4 h-4 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"><use ng-attr-href="{{ui.runInfoExpanded ? '#at-icon-chevron-down' : '#at-icon-chevron-right'}}"></use></svg>
+              <h1 class="font-headline text-title-sm">Run Information</h1>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="allBlocks.length + ' parsed step blocks · ' + logPath"></span>
+            </div>
+            <span ng-if="runInfo.startedLine" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="runInfo.startedLine"></span>
+          </button>
+          <div ng-if="ui.runInfoExpanded" class="px-gutter-lg pb-gutter-lg pt-gutter-sm border-t border-light-outline dark:border-dark-outline grid grid-cols-2 md:grid-cols-4 gap-gutter-md font-mono text-mono-sm">
+            <div ng-repeat="f in runInfo.fields track by $index">
+              <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted block" ng-bind="f.key"></span>
+              <span class="break-all" ng-bind="f.value"></span>
+            </div>
+            <div ng-repeat="m in runInfo.meta track by $index">
+              <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted block" ng-bind="m.key"></span>
+              <span class="break-all" ng-bind="m.value"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Error / Pre-companion Fallback Banner -->
+        <section ng-if="!loading && loadError" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-xl flex flex-col items-center text-center gap-gutter-sm">
+          <svg class="w-8 h-8 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"><use href="#at-icon-scroll-text"></use></svg>
+          <h1 class="font-headline text-title-sm" ng-bind="loadError"></h1>
+          <a ng-href="{{logPath}}" target="_blank" rel="noopener noreferrer" class="mt-1 px-gutter-md py-1.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md" ng-bind="'Open raw ' + logPath"></a>
+        </section>
+
+        <!-- Console Log Toolbar + Parsed/Raw Stream -->
+        <section ng-if="!loading && !loadError" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md flex flex-col flex-1">
+          <!-- Toolbar -->
+          <div class="p-gutter-md border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-gutter-md no-print">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <div class="relative w-72">
+                <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><use href="#at-icon-search"></use></svg>
+                <input type="search" ng-model="ui.searchQuery" ng-change="applyFilters()" placeholder="Search log..." aria-label="Search log" class="w-full pl-8 pr-20 py-1 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-mono text-mono-sm">
+                <span ng-if="ui.searchQuery" class="absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="totalMatches + (totalMatches === 1 ? ' match' : ' matches')"></span>
+              </div>
+
+              <select ng-if="ui.viewMode === 'structured'" ng-model="ui.levelFilter" ng-change="applyFilters()" aria-label="Filter log level" class="px-gutter-sm py-1 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-label text-label-sm">
+                <option value="ALL">All levels</option>
+                <option value="FAIL">FAIL</option>
+                <option value="WARNING">WARNING</option>
+                <option value="PASS">PASS</option>
+                <option value="COMPLETE">COMPLETE</option>
+                <option value="DONE">DONE</option>
+                <option value="SCREENSHOT">SCREENSHOT</option>
+                <option value="DEBUG">DEBUG</option>
+              </select>
+
+              <label class="inline-flex items-center gap-1.5 text-body-sm cursor-pointer">
+                <input type="checkbox" ng-model="ui.wrapLines" class="rounded text-light-primary dark:text-dark-primary">
+                <span>Wrap lines</span>
+              </label>
+
+              <label class="inline-flex items-center gap-1.5 text-body-sm cursor-pointer">
+                <input type="checkbox" ng-model="ui.maskSecrets" ng-change="applyFilters()" class="rounded text-light-primary dark:text-dark-primary">
+                <span>Mask secrets</span>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <!-- Structured vs Raw Switch -->
+              <div class="inline-flex rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-0.5" role="group" aria-label="Log view mode">
+                <button type="button" id="btn-mode-structured" ng-if="allBlocks.length > 0" ng-click="setViewMode('structured')" ng-class="ui.viewMode === 'structured' ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'" class="px-2.5 py-1 rounded-sm font-label text-label-sm">Structured</button>
+                <button type="button" id="btn-mode-raw" ng-click="setViewMode('raw')" ng-class="ui.viewMode === 'raw' ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'" class="px-2.5 py-1 rounded-sm font-label text-label-sm">Raw</button>
+              </div>
+
+              <!-- Quick switch between per-TC log and full console.txt -->
+              <div ng-if="isTcLog || tcLogHref" class="inline-flex rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-0.5">
+                <a ng-href="{{fullConsoleHref}}" ng-class="!isTcLog ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'" class="px-2.5 py-1 rounded-sm font-label text-label-sm">Full console.txt</a>
+                <a ng-if="tcLogHref" ng-href="{{tcLogHref}}" ng-class="isTcLog ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'" class="px-2.5 py-1 rounded-sm font-label text-label-sm" ng-bind="targetTC + ' log'"></a>
+              </div>
+
+              <button type="button" ng-if="firstFailureBlockId" ng-click="jumpToFirstFailure()" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-label-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover">
+                <svg class="w-3.5 h-3.5 text-light-error dark:text-dark-error" aria-hidden="true"><use href="#at-icon-alert-circle"></use></svg>
+                <span>Jump to first failure</span>
+              </button>
+
+              <button type="button" ng-click="copyAllLog()" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-label-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use ng-attr-href="{{copiedAll ? '#at-icon-check' : '#at-icon-copy'}}"></use></svg>
+                <span ng-bind="copiedAll ? 'Copied!' : 'Copy all'"></span>
+              </button>
+
+              <button type="button" ng-click="downloadRawLog()" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-download"></use></svg>
+                <span>Download .txt</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Truncation notice if companion exceeded 2 MB -->
+          <div ng-if="companionTruncated" class="px-gutter-lg py-2 bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container text-body-sm border-b border-light-outline dark:border-dark-outline">
+            Companion log payload was truncated at 2 MB. Open the raw .txt file directly or download to inspect full content.
+          </div>
+
+          <!-- Structured Step Log Blocks -->
+          <div ng-if="ui.viewMode === 'structured' && filteredBlocks.length > 0" class="divide-y divide-light-outline dark:divide-dark-outline font-mono text-mono-sm">
+            <div ng-repeat="b in filteredBlocks track by b.id" id="{{b.id}}" ng-class="b.isFailLike ? 'bg-light-error-container/15 dark:bg-dark-error-container/15' : 'hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover'" class="flex items-stretch transition-colors duration-state-change">
+              <div class="w-1 shrink-0" ng-class="b.accentClass"></div>
+              <div class="flex-1 min-w-0 p-gutter-md flex flex-col gap-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                  <div class="flex flex-wrap items-center gap-gutter-md min-w-0">
+                    <span ng-class="b.isFailLike ? 'text-light-error dark:text-dark-error' : 'text-light-on-surface dark:text-dark-on-surface'" class="font-semibold tabular-nums" ng-bind="'Step:' + b.stepno"></span>
+                    <span ng-if="b.objectName" ng-bind="'Object:' + b.objectName"></span>
+                    <span>Action:<strong class="text-light-on-surface dark:text-dark-on-surface ml-0.5" ng-bind="b.action"></strong></span>
+                    <span ng-if="b.input" ng-class="ui.wrapLines ? 'break-all' : 'truncate max-w-md'" ng-bind="'Input:' + formatBlockInput(b)"></span>
+                    <span ng-if="b.condition" ng-bind="'Condition:' + b.condition"></span>
+                  </div>
+                  <span class="tabular-nums shrink-0" ng-bind="'@' + b.tStamp"></span>
+                </div>
+
+                <div class="flex items-start gap-2 min-w-0">
+                  <span ng-class="b.statusMeta.pillClass" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded font-label text-label-sm shrink-0">
+                    <span ng-bind="b.status"></span>
+                  </span>
+                  <span ng-class="[b.isFailLike ? 'text-light-error dark:text-dark-error' : '', ui.wrapLines ? 'whitespace-pre-wrap break-all' : 'whitespace-pre overflow-x-auto']" class="min-w-0 flex-1" ng-bind="maskIfEnabled(b.message)"></span>
+                </div>
+
+                <div ng-if="b.details.length > 0" ng-class="ui.wrapLines ? 'whitespace-pre-wrap break-all' : 'whitespace-pre overflow-x-auto'" class="pl-3 border-l border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted text-mono-sm" ng-bind="maskIfEnabled(b.details.join('\n'))"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Empty Filter State -->
+          <div ng-if="ui.viewMode === 'structured' && filteredBlocks.length === 0" class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+            <svg class="w-8 h-8 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"><use href="#at-icon-search-x"></use></svg>
+            <p class="font-headline text-title-sm">No log blocks match the current filter</p>
+            <button type="button" ng-click="resetLogFilters()" class="mt-1 px-gutter-md py-1.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Reset filters</button>
+          </div>
+
+          <!-- Raw Fallback / Raw Log View -->
+          <div ng-if="ui.viewMode === 'raw'" class="p-gutter-md bg-light-surface dark:bg-dark-surface font-mono text-mono-sm overflow-x-auto leading-relaxed">
+            <div ng-if="rawDisplayTruncated" class="mb-3 px-gutter-md py-2 rounded bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container flex items-center justify-between gap-2">
+              <span ng-bind="'Showing first 1,500 of ' + rawLinesTotal + ' lines for fast display.'"></span>
+              <button type="button" ng-click="revealAllRaw()" class="underline font-label text-label-sm">Show all lines</button>
+            </div>
+            <div ng-repeat="ln in rawLines track by ln.lineNo" class="flex items-start">
+              <span class="w-10 shrink-0 text-right pr-3 text-light-on-surface-muted dark:text-dark-on-surface-muted select-none tabular-nums" ng-bind="ln.lineNo"></span>
+              <span ng-class="ui.wrapLines ? 'whitespace-pre-wrap break-all' : 'whitespace-pre'" class="flex-1 min-w-0" ng-bind="ln.text"></span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

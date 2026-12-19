@@ -1,0 +1,1 @@
+window.AUTOTEST_WEBSERVICE_DATA = {"EndToEndTests_ContactUsE2E_Step-19_Response.txt":{"content":"{\"messages\":[{\"id\":1,\"name\":\"James Dean\",\"read\":false,\"subject\":\"Booking enquiry\"},{\"id\":2,\"name\":\"CITS Auto Tester\",\"read\":false,\"subject\":\"CITS E2E Verification\"}]}","size":166,"truncated":false}};

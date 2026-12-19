@@ -1,0 +1,49 @@
+2026-12-13 05:50:04:12S +0800 [INFO] org.autotest.ide.main.Main main:Launching AutoTest v2.0
+2026-12-13 05:50:04:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-13 05:50:06:12S +0800 [INFO] org.autotest.engine.drivers.ChromeEmulators load:Loading ChromeEmulators from file
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#noProviders for further details.
+SLF4J: Class path contains SLF4J bindings targeting slf4j-api versions prior to 1.8.
+SLF4J: Ignoring binding found at [jar:file:/C:/Users/Ciao/Desktop/Ashish/Autotest/Dist/release/lib/slf4j-nop-1.7.28.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Ignoring binding found at [jar:file:/C:/Users/Ciao/Desktop/Ashish/Autotest/Dist/release/lib/slf4j-simple-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#ignoredBindings for an explanation.
+2026-12-13 05:50:13:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-13 05:53:17:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-13 09:46:34:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-18 12:54:36:12S +0800 [INFO] org.autotest.ide.main.Main main:Launching AutoTest v2.0
+2026-12-18 12:54:36:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-18 12:54:38:12S +0800 [INFO] org.autotest.engine.drivers.ChromeEmulators load:Loading ChromeEmulators from file
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#noProviders for further details.
+SLF4J: Class path contains SLF4J bindings targeting slf4j-api versions prior to 1.8.
+SLF4J: Ignoring binding found at [jar:file:/C:/Users/Ciao/Desktop/Ashish/Autotest/Dist/release/lib/slf4j-nop-1.7.28.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Ignoring binding found at [jar:file:/C:/Users/Ciao/Desktop/Ashish/Autotest/Dist/release/lib/slf4j-simple-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#ignoredBindings for an explanation.
+2026-12-18 12:54:47:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-18 12:56:48:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-19 10:59:43:12S +0800 [INFO] org.autotest.ide.main.Main main:Launching AutoTest v2.0
+2026-12-19 10:59:43:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-19 10:59:45:12S +0800 [INFO] org.autotest.engine.drivers.ChromeEmulators load:Loading ChromeEmulators from file
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#noProviders for further details.
+SLF4J: Class path contains SLF4J bindings targeting slf4j-api versions prior to 1.8.
+SLF4J: Ignoring binding found at [jar:file:/C:/Users/Ciao/Desktop/Ashish/Autotest/Dist/release/lib/slf4j-nop-1.7.28.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Ignoring binding found at [jar:file:/C:/Users/Ciao/Desktop/Ashish/Autotest/Dist/release/lib/slf4j-simple-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#ignoredBindings for an explanation.
+2026-12-19 11:00:20:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-19 11:01:18:12S +0800 [INFO] org.autotest.ide.main.Main finish:AutoTest v2.0 has been Terminated - [ Total Time : 00:01:35.264 ]
+2026-12-19 11:14:32:12S +0800 [INFO] org.autotest.ide.main.Main main:Launching AutoTest v2.0
+2026-12-19 11:14:32:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\bogo\IdeaProjects\autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-19 11:14:33:12S +0800 [INFO] org.autotest.engine.drivers.ChromeEmulators load:Loading ChromeEmulators from file
+SLF4J: No SLF4J providers were found.
+SLF4J: Defaulting to no-operation (NOP) logger implementation
+SLF4J: See http://www.slf4j.org/codes.html#noProviders for further details.
+SLF4J: Class path contains SLF4J bindings targeting slf4j-api versions prior to 1.8.
+SLF4J: Ignoring binding found at [jar:file:/C:/Users/bogo/IdeaProjects/autotest/Dist/release/lib/slf4j-nop-1.7.28.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: Ignoring binding found at [jar:file:/C:/Users/bogo/IdeaProjects/autotest/Dist/release/lib/slf4j-simple-1.7.10.jar!/org/slf4j/impl/StaticLoggerBinder.class]
+SLF4J: See http://www.slf4j.org/codes.html#ignoredBindings for an explanation.
+2026-12-19 11:18:07:12S +0800 [INFO] org.autotest.engine.support.reflect.ClassFinder checkJarFile:Finding Commands in C:\Users\bogo\IdeaProjects\autotest\Dist\release\lib\autotest-engine-2.0.jar
+2026-12-19 11:29:42:12S +0800 [INFO] org.autotest.ide.main.Main finish:AutoTest v2.0 has been Terminated - [ Total Time : 00:15:10.745 ]

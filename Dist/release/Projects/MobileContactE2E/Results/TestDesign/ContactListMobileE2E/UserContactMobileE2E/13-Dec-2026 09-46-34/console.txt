@@ -1,0 +1,274 @@
+Run Information
+========================
+autotest.engine : 2.0
+java.runtime.name    : OpenJDK Runtime Environment
+java.version         : 17.0.21.0.2
+java.home            : C:\Program Files\Java\jdk-17.0.21.0.2
+os.name              : Windows 11
+os.arch              : amd64
+os.version           : 10.0
+file.encoding        : UTF-8
+========================
+Run Started on Sun Dec 13 09:46:34 AWST 2026
+Loading Browser Profile
+[ChromeDriver] Detected browser version: 158.0.8127.108
+[ChromeDriver] Existing driver version: 98.0.4758.102
+[ChromeDriver] Version mismatch — Browser: 158.0.8127.108, Driver: 98.0.4758.102. Resolving matching driver automatically...
+[ChromeDriver] Resolving driver via WebDriverManager...
+[ChromeDriver] Downloaded/cached driver: C:\Users\Ciao\.cache\selenium\chromedriver\win64\158.0.8127.107\chromedriver.exe
+[EdgeDriver] Resolving driver via WebDriverManager...
+[EdgeDriver] Downloaded/cached driver: C:\Users\Ciao\.cache\selenium\msedgedriver\win64\159.0.4402.55\msedgedriver.exe
+[GeckoDriver] Resolving driver via WebDriverManager...
+[GeckoDriver] Downloaded/cached driver: C:\Users\Ciao\.cache\selenium\geckodriver\win64\0.37.1\geckodriver.exe
+Loading RunManager
+[Scenario:ContactListMobileE2E] [TestCase: UserContactMobileE2E] [Description: Test Run] [Browser: Chrome] [BrowserVersion: default] [Platform: ANY][ExistingBrowser: false]
+Initializing Report
+ApiLink not available!!
+Run Manager true
+Continue Execution true
+Shutting Down Thread as there is no need for SelectiveThreading
+Running Iteration 1
+Launching Chrome
+Launching Local Driver
+Starting ChromeDriver 158.0.8127.107 (03768130ff041b65ae5b9ec12e4f1902756ffb44-refs/branch-heads/8127@{#2963}) on port 61817
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 61817.
+2026-12-13 09:46:45:12S +0800 [INFO] org.openqa.selenium.remote.ProtocolHandshake createSession:Detected dialect: W3C
+Chrome Launched
+Step:1   | Object: Browser | Action: AddVar | Input: =Concat(autotest.,=Round(=Random(8)),@example.com) | Conditon: %userEmail% | @13-Dec-2026 09:46:45.045
+Adding to runTimeVars %userEmail%:autotest.43092855@example.com
+Getting runTimeVar %userEmail%
+[DONE]   | Variable %userEmail% added with value autotest.43092855@example.com
+
+===================================================================================================
+
+Step:2   | Object: Webservice | Action: setEndPoint | Input: @https://thinking-tester-contact-list.herokuapp.com/users | Conditon:  | @13-Dec-2026 09:46:45.045
+Payload :https://thinking-tester-contact-list.herokuapp.com/users
+[DONE]   | End point set : https://thinking-tester-contact-list.herokuapp.com/users
+
+===================================================================================================
+
+Step:3   | Object: Webservice | Action: addHeader | Input: @Content-Type=application/json | Conditon:  | @13-Dec-2026 09:46:45.045
+[DONE]   | Header added Content-Type=application/json
+
+===================================================================================================
+
+Step:4   | Object: Webservice | Action: postRestRequest | Input: @{"firstName":"{ContactData:UserFirstName}","lastName":"{ContactData:UserLastName}","email":"%userEmail%","password":"{ContactData:UserPassword}"} | Conditon:  | @13-Dec-2026 09:46:45.045
+%userEmail% changed to autotest.43092855@example.com
+Payload :{"firstName":"Mobile","lastName":"Tester","email":"autotest.43092855@example.com","password":"Password123!"}
+[COMPLETE]   | Response received in : [820ms] with Status code  : 201
+
+===================================================================================================
+
+Step:5   | Object: Webservice | Action: assertResponseCode | Input: @201 | Conditon:  | @13-Dec-2026 09:46:46.046
+[PASS]   | Status code is : 201
+
+===================================================================================================
+
+Step:6   | Object: Webservice | Action: storeJSONelement | Input: @$.token | Conditon: %token% | @13-Dec-2026 09:46:46.046
+Adding to runTimeVars %token%:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjFkZjkwNmNkN2YxNDAwMTU5MjM5MzciLCJpYXQiOjE3OTcxMjY0MDZ9.0AyXLrubpQ1ByZf0E2TMTqO9lCzA5C0QIviCScoG8Y8
+[DONE]   | JSON element value stored
+
+===================================================================================================
+
+Step:7   | Object: Webservice | Action: storeJSONelementInDataSheet | Input: ContactData:AuthToken | Conditon: $.token | @13-Dec-2026 09:46:46.046
+Updating value in SubIteration 1
+[DONE]   | Element text [eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjFkZjkwNmNkN2YxNDAwMTU5MjM5MzciLCJpYXQiOjE3OTcxMjY0MDZ9.0AyXLrubpQ1ByZf0E2TMTqO9lCzA5C0QIviCScoG8Y8] is stored in ContactData:AuthToken
+
+===================================================================================================
+
+Step:8   | Object: Webservice | Action: closeConnection | Input:  | Conditon:  | @13-Dec-2026 09:46:46.046
+[DONE]   | Connection is closed
+
+===================================================================================================
+
+Step:9   | Object: Webservice | Action: setEndPoint | Input: @https://thinking-tester-contact-list.herokuapp.com/contacts | Conditon:  | @13-Dec-2026 09:46:46.046
+Payload :https://thinking-tester-contact-list.herokuapp.com/contacts
+[DONE]   | End point set : https://thinking-tester-contact-list.herokuapp.com/contacts
+
+===================================================================================================
+
+Step:10  | Object: Webservice | Action: addHeader | Input: @Content-Type=application/json | Conditon:  | @13-Dec-2026 09:46:46.046
+[DONE]   | Header added Content-Type=application/json
+
+===================================================================================================
+
+Step:11  | Object: Webservice | Action: addHeader | Input: @Authorization=Bearer %token% | Conditon:  | @13-Dec-2026 09:46:46.046
+%token% changed to eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjFkZjkwNmNkN2YxNDAwMTU5MjM5MzciLCJpYXQiOjE3OTcxMjY0MDZ9.0AyXLrubpQ1ByZf0E2TMTqO9lCzA5C0QIviCScoG8Y8
+[DONE]   | Header added Authorization=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjFkZjkwNmNkN2YxNDAwMTU5MjM5MzciLCJpYXQiOjE3OTcxMjY0MDZ9.0AyXLrubpQ1ByZf0E2TMTqO9lCzA5C0QIviCScoG8Y8
+
+===================================================================================================
+
+Step:12  | Object: Webservice | Action: postRestRequest | Input: @{"firstName":"{ContactData:ContactFirstName}","lastName":"{ContactData:ContactLastName}","birthdate":"{ContactData:Birthdate}","email":"{ContactData:ContactEmail}","phone":"{ContactData:Phone}","street1":"{ContactData:Street1}","city":"{ContactData:City}","stateProvince":"{ContactData:StateProvince}","postalCode":"{ContactData:PostalCode}","country":"{ContactData:Country}"} | Conditon:  | @13-Dec-2026 09:46:46.046
+Payload :{"firstName":"Ava","lastName":"Sterling","birthdate":"1992-05-14","email":"ava.sterling@example.com","phone":"8005551234","street1":"123 Mobile Way","city":"Austin","stateProvince":"TX","postalCode":"78701","country":"USA"}
+[COMPLETE]   | Response received in : [246ms] with Status code  : 201
+
+===================================================================================================
+
+Step:13  | Object: Webservice | Action: assertResponseCode | Input: @201 | Conditon:  | @13-Dec-2026 09:46:46.046
+[PASS]   | Status code is : 201
+
+===================================================================================================
+
+Step:14  | Object: Webservice | Action: assertJSONelementEquals | Input: ContactData:ContactFirstName | Conditon: $.firstName | @13-Dec-2026 09:46:46.046
+[PASS]   | Element text [Ava] is as expected
+
+===================================================================================================
+
+Step:15  | Object: Webservice | Action: assertJSONelementEquals | Input: ContactData:ContactLastName | Conditon: $.lastName | @13-Dec-2026 09:46:46.046
+[PASS]   | Element text [Sterling] is as expected
+
+===================================================================================================
+
+Step:16  | Object: Webservice | Action: assertJSONelementEquals | Input: ContactData:ContactEmail | Conditon: $.email | @13-Dec-2026 09:46:46.046
+[PASS]   | Element text [ava.sterling@example.com] is as expected
+
+===================================================================================================
+
+Step:17  | Object: Webservice | Action: storeJSONelementInDataSheet | Input: ContactData:ContactId | Conditon: $._id | @13-Dec-2026 09:46:46.046
+Updating value in SubIteration 1
+[DONE]   | Element text [6b1df9064d1d830015e6e2b5] is stored in ContactData:ContactId
+
+===================================================================================================
+
+Step:18  | Object: Webservice | Action: storeResponseBodyInDataSheet | Input: ContactData:ApiResponse | Conditon:  | @13-Dec-2026 09:46:46.046
+Updating value in SubIteration 1
+[DONE]   | Response body is stored in ContactData:ApiResponse
+
+===================================================================================================
+
+Step:19  | Object: Webservice | Action: closeConnection | Input:  | Conditon:  | @13-Dec-2026 09:46:46.046
+[DONE]   | Connection is closed
+
+===================================================================================================
+
+Step:20  | Object: Browser | Action: Open | Input: ContactData:BaseUrl | Conditon:  | @13-Dec-2026 09:46:46.046
+[DONE]   | Opened Url: https://thinking-tester-contact-list.herokuapp.com
+
+===================================================================================================
+
+Step:21  | Object: EmailInput | Action: waitForElementToBeVisible | Input:  | Conditon:  | @13-Dec-2026 09:46:47.047
+Using @id [email], Object 'EmailInput' Found in 32 ms
+[DONE]   | 'EmailInput' Element becomes visible in stipulated time
+
+===================================================================================================
+
+Step:22  | Object: EmailInput | Action: Set | Input: @%userEmail% | Conditon:  | @13-Dec-2026 09:46:48.048
+%userEmail% changed to autotest.43092855@example.com
+Using @id [email], Object 'EmailInput' Found in 36 ms
+[DONE]   | Entered Text 'autotest.43092855@example.com' on 'EmailInput'
+
+===================================================================================================
+
+Step:23  | Object: PasswordInput | Action: Set | Input: ContactData:UserPassword | Conditon:  | @13-Dec-2026 09:46:48.048
+Using @id [password], Object 'PasswordInput' Found in 28 ms
+[DONE]   | Entered Text 'Password123!' on 'PasswordInput'
+
+===================================================================================================
+
+Step:24  | Object: SubmitButton | Action: Click | Input:  | Conditon:  | @13-Dec-2026 09:46:48.048
+Using @id [submit], Object 'SubmitButton' Found in 22 ms
+[DONE]   | Clicking on SubmitButton
+
+===================================================================================================
+
+Step:25  | Object: ContactTable | Action: waitForElementToBeVisible | Input:  | Conditon:  | @13-Dec-2026 09:46:48.048
+Using @id [myTable], Object 'ContactTable' Found in 1322 ms
+[DONE]   | 'ContactTable' Element becomes visible in stipulated time
+
+===================================================================================================
+
+Step:26  | Object: FirstContactRow | Action: waitForElementToBeVisible | Input:  | Conditon:  | @13-Dec-2026 09:46:49.049
+Using @relative_xpath [//table[@id='myTable']//tr[contains(@class,'contactTableBodyRow')]], Object 'FirstContactRow' Found in 24 ms
+[DONE]   | 'FirstContactRow' Element becomes visible in stipulated time
+
+===================================================================================================
+
+Step:27  | Object: ContactTable | Action: assertElementTextContains | Input: ContactData:ContactFirstName | Conditon:  | @13-Dec-2026 09:46:49.049
+Using @id [myTable], Object 'ContactTable' Found in 25 ms
+[PASS]   | ContactTable's Text CONTAINS Ava 
+
+===================================================================================================
+
+Step:28  | Object: ContactTable | Action: assertElementTextContains | Input: ContactData:ContactEmail | Conditon:  | @13-Dec-2026 09:46:50.050
+Using @id [myTable], Object 'ContactTable' Found in 33 ms
+[PASS]   | ContactTable's Text CONTAINS ava.sterling@example.com 
+
+===================================================================================================
+
+Step:29  | Object: FirstContactRow | Action: Click | Input:  | Conditon:  | @13-Dec-2026 09:46:51.051
+Using @relative_xpath [//table[@id='myTable']//tr[contains(@class,'contactTableBodyRow')]], Object 'FirstContactRow' Found in 34 ms
+[DONE]   | Clicking on FirstContactRow
+
+===================================================================================================
+
+Step:30  | Object: FirstNameValue | Action: waitForElementToContainText | Input: ContactData:ContactFirstName | Conditon:  | @13-Dec-2026 09:46:52.052
+Using @id [firstName], Object 'FirstNameValue' Found in 29 ms
+[DONE]   | 'FirstNameValue' Element contained the text: Ava in stipulated Time
+
+===================================================================================================
+
+Step:31  | Object: FirstNameValue | Action: assertElementTextContains | Input: ContactData:ContactFirstName | Conditon:  | @13-Dec-2026 09:46:53.053
+Using @id [firstName], Object 'FirstNameValue' Found in 26 ms
+[PASS]   | FirstNameValue's Text CONTAINS Ava 
+
+===================================================================================================
+
+Step:32  | Object: LastNameValue | Action: assertElementTextContains | Input: ContactData:ContactLastName | Conditon:  | @13-Dec-2026 09:46:53.053
+Using @id [lastName], Object 'LastNameValue' Found in 32 ms
+[PASS]   | LastNameValue's Text CONTAINS Sterling 
+
+===================================================================================================
+
+Step:33  | Object: EmailValue | Action: assertElementTextContains | Input: ContactData:ContactEmail | Conditon:  | @13-Dec-2026 09:46:55.055
+Using @id [email], Object 'EmailValue' Found in 31 ms
+[PASS]   | EmailValue's Text CONTAINS ava.sterling@example.com 
+
+===================================================================================================
+
+Step:34  | Object: Webservice | Action: setEndPoint | Input: @https://thinking-tester-contact-list.herokuapp.com/users/me | Conditon:  | @13-Dec-2026 09:46:56.056
+Payload :https://thinking-tester-contact-list.herokuapp.com/users/me
+[DONE]   | End point set : https://thinking-tester-contact-list.herokuapp.com/users/me
+
+===================================================================================================
+
+Step:35  | Object: Webservice | Action: addHeader | Input: @Authorization=Bearer %token% | Conditon:  | @13-Dec-2026 09:46:56.056
+%token% changed to eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjFkZjkwNmNkN2YxNDAwMTU5MjM5MzciLCJpYXQiOjE3OTcxMjY0MDZ9.0AyXLrubpQ1ByZf0E2TMTqO9lCzA5C0QIviCScoG8Y8
+[DONE]   | Header added Authorization=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJfaWQiOiI2YjFkZjkwNmNkN2YxNDAwMTU5MjM5MzciLCJpYXQiOjE3OTcxMjY0MDZ9.0AyXLrubpQ1ByZf0E2TMTqO9lCzA5C0QIviCScoG8Y8
+
+===================================================================================================
+
+Step:36  | Object: Webservice | Action: deleteRestRequest | Input:  | Conditon:  | @13-Dec-2026 09:46:56.056
+[COMPLETE]   | Response received in : [738ms] with Status code  : 200
+
+===================================================================================================
+
+Step:37  | Object: Webservice | Action: assertResponseCode | Input: @200 | Conditon:  | @13-Dec-2026 09:46:56.056
+[PASS]   | Status code is : 200
+
+===================================================================================================
+
+Step:38  | Object: Webservice | Action: closeConnection | Input:  | Conditon:  | @13-Dec-2026 09:46:56.056
+[DONE]   | Connection is closed
+
+===================================================================================================
+
+
+---------------------------------------------------
+Testcase Name        : ContactListMobileE2E:UserContactMobileE2E
+Executed Steps       : 38
+Passed Steps         : 35
+Failed Steps         : 0
+Time Taken           : 00:00:11
+-----------------------------------------------------
+
+Run Finished on Sun Dec 13 09:46:56 AWST 2026
+-----------------------------------------------------
+ExecutionDate        : 13-Dec-2026 09-46-34
+Executed TestCases   : 1
+Passed TestCases     : 1
+Failed TestCases     : 0
+Time Taken           : 00:00:11
+ReportPath           : file:///C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\Projects\MobileContactE2E\Results\TestDesign\ContactListMobileE2E\UserContactMobileE2E\13-Dec-2026 09-46-34\summary.html
+-----------------------------------------------------

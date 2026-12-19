@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<!--
+ * Copyright 2026 Henrie Kenneth Mesa (Modified for AutoTest)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+-->
+<html lang="en" ng-app="detailedReport" ng-controller="TestCase">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="../../../../media-ui-v1/images/favicon.png">
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem('autotest.report.theme');
+        if (m !== 'light' && m !== 'dark' && m !== 'system') m = 'system';
+        var dark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme-mode', m);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" type="text/css" href="../../../../media-ui-v1/css/report-ui.css">
+  <script src="../../../../media-ui-v1/js/angular.min.js"></script>
+  <script src="data.js"></script>
+  <script src="../../../../media-ui-v1/js/report-icons.js"></script>
+  <script src="../../../../media-ui-v1/js/report-common.js"></script>
+  <script src="../../../../media-ui-v1/js/detailed-app.js"></script>
+  <title ng-bind="'Test Case Detail — ' + Title + ' — AutoTest'">Test Case Detail — AutoTest</title>
+</head>
+<body ng-cloak class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-theme-switch">
+  <div class="min-h-screen flex">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" ng-class="sidebarCollapsed ? 'w-14' : 'w-56'" class="shrink-0 bg-light-surface-container dark:bg-dark-surface-container border-r border-light-outline dark:border-dark-outline flex flex-col min-h-screen transition-colors duration-theme-switch">
+      <div class="h-13 px-gutter-lg py-gutter-md border-b border-light-outline dark:border-dark-outline flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm overflow-hidden" ng-hide="sidebarCollapsed">
+          <div class="w-6 h-6 rounded bg-light-primary dark:bg-dark-primary flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5 text-light-on-primary dark:text-dark-on-primary" aria-hidden="true"><use href="#at-icon-terminal"></use></svg>
+          </div>
+          <span class="font-headline text-title-sm tracking-tight">AutoTest</span>
+        </div>
+        <button id="collapse-sidebar-btn" type="button" ng-click="toggleSidebar()" aria-label="{{sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}}" title="{{sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}}" class="p-1 rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover">
+          <svg class="w-4 h-4" aria-hidden="true"><use ng-attr-href="{{sidebarCollapsed ? '#at-icon-panel-left-open' : '#at-icon-panel-left-close'}}"></use></svg>
+        </button>
+      </div>
+
+      <nav aria-label="Primary navigation" class="flex-1 p-gutter-sm flex flex-col gap-gutter-xs">
+        <a href="summary.html" title="Summary" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-layout-dashboard"></use></svg>
+          <span ng-hide="sidebarCollapsed">Summary</span>
+        </a>
+        <a href="detailed.html" aria-current="page" title="Test Cases" class="relative flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">
+          <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-light-primary dark:bg-dark-primary rounded-r"></span>
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-list-checks"></use></svg>
+          <span ng-hide="sidebarCollapsed">Test Cases</span>
+        </a>
+        <a ng-href="{{consoleViewerHref}}" title="Console Log" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-scroll-text"></use></svg>
+          <span ng-hide="sidebarCollapsed">Console Log</span>
+        </a>
+        <a ng-if="axeReport" href="aXe/aXe.html" target="_blank" rel="noopener noreferrer" title="Accessibility (aXe)" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-accessibility"></use></svg>
+          <span ng-hide="sidebarCollapsed">Accessibility (aXe)</span>
+        </a>
+        <a ng-if="bddReport" ng-href="{{bddHref}}" target="_blank" rel="noopener noreferrer" title="BDD Report" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-file-code-2"></use></svg>
+          <span ng-hide="sidebarCollapsed">BDD Report</span>
+        </a>
+        <a ng-if="perfReport" ng-href="{{perfHref}}" target="_blank" rel="noopener noreferrer" title="Performance" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-gauge"></use></svg>
+          <span ng-hide="sidebarCollapsed">Performance</span>
+        </a>
+      </nav>
+
+      <div class="p-gutter-md border-t border-light-outline dark:border-dark-outline" ng-hide="sidebarCollapsed">
+        <div class="flex items-center justify-between text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+          <span>Engine v2.0</span>
+          <span class="font-mono text-mono-sm" ng-bind="DetailsMeta.projectName"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 h-13 px-gutter-xl py-gutter-sm bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline dark:border-dark-outline flex items-center justify-between gap-gutter-lg">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-sm text-body-sm min-w-0">
+          <a href="summary.html" class="font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:underline shrink-0">Summary</a>
+          <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0" aria-hidden="true"><use href="#at-icon-chevron-right"></use></svg>
+          <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted truncate" ng-bind="ScenarioName"></span>
+          <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted shrink-0" aria-hidden="true"><use href="#at-icon-chevron-right"></use></svg>
+          <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate" ng-bind="TestCaseName + (currentStats.computedStatus === 'FAIL' ? ' (Failed)' : '')"></span>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm no-print">
+          <div class="relative w-64 hidden md:block">
+            <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><use href="#at-icon-search"></use></svg>
+            <input type="search" ng-model="stepQuery" ng-change="currentPage=1; applyStepFilters()" placeholder="Search steps, tokens, URLs..." aria-label="Search steps" class="w-full pl-8 pr-gutter-sm py-1.5 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-sm">
+          </div>
+
+          <span ng-if="cDetails.startTime" class="hidden lg:inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-clock"></use></svg>
+            <span ng-bind="cDetails.startTime"></span>
+          </span>
+
+          <!-- Theme Selector -->
+          <div id="theme-menu-wrap" class="relative">
+            <button id="theme-toggle" type="button" ng-click="themeMenuOpen = !themeMenuOpen" aria-label="Theme settings" aria-haspopup="menu" aria-expanded="{{themeMenuOpen ? 'true' : 'false'}}" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover">
+              <svg class="w-4 h-4 hidden dark:block" aria-hidden="true"><use href="#at-icon-sun"></use></svg>
+              <svg class="w-4 h-4 block dark:hidden" aria-hidden="true"><use href="#at-icon-moon"></use></svg>
+            </button>
+            <div id="theme-popover" ng-if="themeMenuOpen" role="menu" aria-label="Theme mode" class="absolute right-0 mt-1.5 w-40 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-1 z-40 flex flex-col gap-0.5">
+              <button type="button" role="menuitemradio" aria-checked="{{themeMode === 'light' ? 'true' : 'false'}}" ng-click="setThemeMode('light')" class="flex items-center justify-between px-2.5 py-1.5 rounded text-body-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-left">
+                <span class="inline-flex items-center gap-2"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-sun"></use></svg> Light</span>
+                <svg ng-if="themeMode === 'light'" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-check"></use></svg>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="{{themeMode === 'dark' ? 'true' : 'false'}}" ng-click="setThemeMode('dark')" class="flex items-center justify-between px-2.5 py-1.5 rounded text-body-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-left">
+                <span class="inline-flex items-center gap-2"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-moon"></use></svg> Dark</span>
+                <svg ng-if="themeMode === 'dark'" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-check"></use></svg>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="{{themeMode === 'system' ? 'true' : 'false'}}" ng-click="setThemeMode('system')" class="flex items-center justify-between px-2.5 py-1.5 rounded text-body-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-left">
+                <span class="inline-flex items-center gap-2"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-monitor"></use></svg> System</span>
+                <svg ng-if="themeMode === 'system'" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-check"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" ng-click="printReport()" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-label text-label-md hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover">
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-printer"></use></svg>
+            <span>Print / PDF</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 w-full max-w-[1440px] mx-auto p-gutter-xl flex flex-col gap-gutter-lg">
+        <!-- Header Card -->
+        <section class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="ScenarioName + ' :'"></span>
+              <h1 class="font-headline text-headline-lg" ng-bind="TestCaseName"></h1>
+              <span ng-if="currentStats.computedStatus === 'PASS'" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-check-circle-2"></use></svg> PASS
+              </span>
+              <span ng-if="currentStats.computedStatus === 'FAIL'" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-sm">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-x-circle"></use></svg> FAIL
+              </span>
+              <span ng-if="currentStats.counts.apiCount > 0" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm">
+                <svg class="w-3 h-3" aria-hidden="true"><use href="#at-icon-braces"></use></svg>
+                <span ng-bind="currentStats.counts.apiCount + ' API ' + (currentStats.counts.apiCount === 1 ? 'call' : 'calls')"></span>
+              </span>
+            </div>
+
+            <!-- Browser Switcher (plus Group View ALL when multiple browsers exist) -->
+            <div class="inline-flex flex-wrap rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-0.5 no-print" role="tablist" aria-label="Browser execution view">
+              <button type="button" ng-repeat="bv in browserViews track by bv.id" role="tab" aria-selected="{{activeView === bv.id ? 'true' : 'false'}}" ng-click="setActiveView(bv.id)" ng-class="activeView === bv.id ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change">
+                <span ng-class="bv.computedStatus === 'PASS' ? 'bg-light-success dark:bg-dark-success' : 'bg-light-error dark:bg-dark-error'" class="w-2 h-2 rounded-full"></span>
+                <span ng-bind="bv.shortLabel"></span>
+              </button>
+              <button type="button" ng-if="hasMultipleBrowsers || activeView === 'ALL'" role="tab" aria-selected="{{activeView === 'ALL' ? 'true' : 'false'}}" ng-click="setActiveView('ALL')" ng-class="activeView === 'ALL' ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="inline-flex items-center gap-1.5 px-gutter-md py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-columns-3"></use></svg>
+                <span>All Browsers (Group)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Metadata Grid (Single Browser View) -->
+          <div ng-if="activeView !== 'ALL'" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-gutter-md pt-gutter-md border-t border-light-outline dark:border-dark-outline text-body-sm">
+            <div><span class="block font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Browser</span><span class="font-medium" ng-bind="currentBrowserView.shortLabel"></span></div>
+            <div><span class="block font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Platform</span><span class="font-medium" ng-bind="cPlatformDisplay"></span></div>
+            <div><span class="block font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Start Time</span><span class="font-mono text-mono-sm tabular-nums" ng-bind="cDetails.startTime"></span></div>
+            <div><span class="block font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">End Time</span><span class="font-mono text-mono-sm tabular-nums" ng-bind="cDetails.endTime"></span></div>
+            <div><span class="block font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Duration</span><span class="font-mono text-mono-sm font-medium tabular-nums" ng-bind="cDetails.exeTime"></span></div>
+            <div><span class="block font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Passed Steps</span><span class="font-mono text-mono-sm font-semibold text-light-success dark:text-dark-success tabular-nums" ng-bind="currentStats.passedSteps"></span></div>
+            <div><span class="block font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Failed Steps</span><span class="font-mono text-mono-sm font-semibold tabular-nums" ng-class="currentStats.failedSteps > 0 ? 'text-light-error dark:text-dark-error' : ''" ng-bind="currentStats.failedSteps"></span></div>
+          </div>
+
+          <!-- Group View Browser Status Matrix Summary -->
+          <div ng-if="activeView === 'ALL'" class="pt-gutter-md border-t border-light-outline dark:border-dark-outline flex flex-wrap gap-gutter-sm">
+            <button type="button" ng-repeat="bv in browserViews track by bv.id" ng-click="setActiveView(bv.id)" class="inline-flex items-center gap-2 px-gutter-md py-1.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-body-sm">
+              <span class="font-medium" ng-bind="bv.shortLabel + ' (' + bv.platformDisplay + ')'"></span>
+              <span ng-class="bv.statusMeta.pillClass" class="px-2 py-0.5 rounded font-label text-label-sm" ng-bind="bv.computedStatus"></span>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="bv.exe.exeTime"></span>
+            </button>
+          </div>
+
+          <!-- Step Timeline Minimap -->
+          <div ng-if="activeView !== 'ALL' && currentStats.steps.length > 0" class="flex flex-col gap-1.5 pt-gutter-sm">
+            <div class="flex items-center justify-between text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              <span class="uppercase" ng-bind="'Step Timeline Minimap (' + currentStats.steps.length + ' steps' + (currentStats.failedSteps > 0 ? (' · ' + currentStats.failedSteps + ' failed') : '') + ')'"></span>
+              <span class="font-mono text-mono-sm no-print">Click segment to jump</span>
+            </div>
+            <div class="flex flex-wrap gap-0.5">
+              <a ng-repeat="seg in minimapSegments track by $index" ng-href="#step-{{seg.stepno}}" ng-click="jumpToStep(seg.stepno, $event)" title="{{seg.title}}" ng-class="seg.barClass" class="h-2.5 flex-1 min-w-[4px] max-w-[36px] rounded-sm hover:opacity-100 transition-opacity duration-state-change"></a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Steps Section -->
+        <section class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md flex flex-col">
+          <!-- Filters Bar -->
+          <div class="p-gutter-lg border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-gutter-md no-print">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button type="button" ng-repeat="chip in statusChips track by chip.key" ng-click="setStatusChip(chip.key)" ng-class="statusChip === chip.key ? (chip.key === 'FAIL' ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container' : 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container') : 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="px-gutter-sm py-1 rounded font-label text-label-sm transition-colors duration-state-change" ng-bind="chip.label + ' (' + chip.count + ')'"></button>
+              <button type="button" ng-if="currentStats.counts.apiCount > 0" ng-click="toggleApiOnly()" ng-class="apiOnly ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container border-light-primary dark:border-dark-primary' : 'border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover'" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded font-label text-label-sm border transition-colors duration-state-change">
+                <svg class="w-3 h-3 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-braces"></use></svg>
+                <span ng-bind="'Has API calls (' + currentStats.counts.apiCount + ')'"></span>
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <div class="relative w-56">
+                <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><use href="#at-icon-search"></use></svg>
+                <input type="search" ng-model="stepQuery" ng-change="currentPage=1; applyStepFilters()" placeholder="Filter steps..." aria-label="Filter steps" class="w-full pl-8 pr-gutter-sm py-1 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-sm">
+              </div>
+              <label class="inline-flex items-center gap-2 text-body-sm cursor-pointer">
+                <input type="checkbox" ng-model="onlyFailed" ng-change="onOnlyFailedChange()" class="rounded text-light-primary dark:text-dark-primary">
+                <span>Show only failed</span>
+              </label>
+              <label class="inline-flex items-center gap-2 text-body-sm cursor-pointer">
+                <input type="checkbox" id="mask-secrets-toggle" ng-model="maskSecrets" class="rounded text-light-primary dark:text-dark-primary">
+                <span>Mask secrets</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Pinned Failed Steps Bar (when failures exist in active browser view) -->
+          <div ng-if="activeView !== 'ALL' && currentStats.failures.length > 0" class="px-gutter-lg py-gutter-sm bg-light-error-container/20 dark:bg-dark-error-container/20 border-b border-light-error/30 dark:border-dark-error/30 flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm uppercase text-light-on-error-container dark:text-dark-on-error-container">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-alert-triangle"></use></svg>
+                <span ng-bind="'Pinned Failures (' + currentStats.failures.length + ')'"></span>
+              </span>
+              <button type="button" ng-repeat="fs in currentStats.failures | limitTo:12 track by $index" ng-click="jumpToStep(fs.stepno)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-light-surface dark:bg-dark-surface border border-light-error/40 dark:border-dark-error/40 font-mono text-mono-sm text-light-on-error-container dark:text-dark-on-error-container hover:bg-light-error-container/40 dark:hover:bg-dark-error-container/40">
+                <span ng-bind="'#' + fs.stepno + ' ' + fs.stepName"></span>
+              </button>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-error-container dark:text-dark-on-error-container no-print">Click to jump</span>
+          </div>
+
+          <!-- Single Browser Steps Table -->
+          <div ng-if="activeView !== 'ALL' && pagedRows.length > 0" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="border-b border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-2 font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted w-16">Step</th>
+                  <th scope="col" class="px-gutter-md py-2 font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted w-52">Step Name</th>
+                  <th scope="col" class="px-gutter-md py-2 font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Description</th>
+                  <th scope="col" class="px-gutter-md py-2 font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted w-28">Status</th>
+                  <th scope="col" class="px-gutter-md py-2 font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted w-36">Time</th>
+                  <th scope="col" class="px-gutter-md py-2 font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted text-right w-44 no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline dark:divide-dark-outline">
+                <tr ng-repeat-start="row in pagedRows track by row.id" ng-if="row.kind === 'iteration'" class="bg-light-surface-container-high dark:bg-dark-surface-container-high border-b border-light-outline dark:border-dark-outline">
+                  <td colspan="6" class="px-gutter-lg py-gutter-sm">
+                    <div class="flex items-center justify-between">
+                      <button type="button" ng-click="toggleIteration(row.id)" class="inline-flex items-center gap-2 font-label text-label-md">
+                        <svg class="w-4 h-4" aria-hidden="true"><use ng-attr-href="{{collapsedIterations[row.id] ? '#at-icon-chevron-right' : '#at-icon-chevron-down'}}"></use></svg>
+                        <span ng-bind="row.iteration.name"></span>
+                        <span ng-class="row.iteration.statusMeta.pillClass" class="px-2 py-0.5 rounded font-label text-label-sm" ng-bind="row.iteration.status"></span>
+                      </button>
+                      <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="row.iteration.stepCount + ' steps'"></span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Nested Reusable Group Header (Addition F: composed from existing tokens) -->
+                <tr ng-if="row.kind === 'reusable'" class="bg-light-surface dark:bg-dark-surface border-b border-light-outline dark:border-dark-outline">
+                  <td colspan="6" class="px-gutter-lg py-2" ng-style="{'padding-left': (16 + row.depth * 20) + 'px'}">
+                    <div class="flex items-center justify-between gap-gutter-sm border-l-2 border-light-primary dark:border-dark-primary pl-gutter-sm">
+                      <button type="button" ng-click="toggleReusable(row.id)" class="inline-flex items-center gap-2 font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
+                        <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"><use ng-attr-href="{{collapsedReusables[row.id] ? '#at-icon-chevron-right' : '#at-icon-chevron-down'}}"></use></svg>
+                        <span ng-bind="row.name"></span>
+                        <span ng-if="row.description" class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted font-normal" ng-bind="'— ' + row.description"></span>
+                      </button>
+                      <span ng-class="row.statusMeta.pillClass" class="px-2 py-0.5 rounded font-label text-label-sm" ng-bind="row.status"></span>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Step Row -->
+                <tr ng-if="row.kind === 'step'" id="step-{{::row.step.stepno}}" ng-class="drawerOpen && activeDrawerStep === row.step ? ((row.step.statusMeta.isFail || row.step.failureInfo) ? 'bg-light-error-container/30 dark:bg-dark-error-container/30 border-l-2 border-l-light-error dark:border-l-dark-error' : 'bg-light-primary-container/40 dark:bg-dark-primary-container/40 border-l-2 border-l-light-primary dark:border-l-dark-primary') : ((row.step.statusMeta.isFail || row.step.failureInfo) ? 'bg-light-error-container/20 dark:bg-dark-error-container/20 border-l-2 border-l-light-error dark:border-l-dark-error' : 'hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover')" class="step-row transition-colors duration-state-change">
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums" ng-class="row.step.statusMeta.isFail ? 'font-semibold text-light-error dark:text-dark-error' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'" ng-bind="::row.step.stepno"></td>
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm" ng-class="row.step.statusMeta.isFail ? 'font-semibold' : 'font-medium'">
+                    <span ng-style="{'padding-left': (row.depth * 12) + 'px'}" ng-bind="::row.step.stepName"></span>
+                  </td>
+                  <td class="px-gutter-md py-2">
+                    <!-- Structured API Step Chip Summary -->
+                    <div ng-if="::row.step.isApi" class="flex flex-wrap items-center gap-2">
+                      <span class="px-1.5 py-0.5 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm font-medium" ng-bind="::row.step.api.method"></span>
+                      <span ng-if="::row.step.api.statusCode" ng-class="row.step.api.statusCode >= 400 ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-semibold' : 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'" class="px-1.5 py-0.5 rounded font-mono text-mono-sm tabular-nums" ng-bind="::row.step.api.statusCode"></span>
+                      <span ng-if="::(row.step.api.latencyMs !== null)" class="px-1.5 py-0.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="::(row.step.api.latencyMs + ' ms')"></span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted break-all" ng-bind="::(row.step.api.path || row.step.api.endpoint || row.step.rawDescription)"></span>
+                    </div>
+                    <!-- Standard Safe Text Description (never ng-bind-html) -->
+                    <div ng-if="::(!row.step.isApi)" class="font-mono text-mono-sm at-prewrap" ng-class="row.step.statusMeta.isFail ? 'text-light-error dark:text-dark-error' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'" ng-bind="formatStepDesc(row.step)"></div>
+                  </td>
+                  <td class="px-gutter-md py-2">
+                    <span ng-class="row.step.statusMeta.pillClass" class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label text-label-sm">
+                      <svg ng-if="row.step.statusMeta.icon" class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{'#at-icon-' + row.step.statusMeta.icon}}"></use></svg>
+                      <span ng-bind="::row.step.statusMeta.label"></span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="::row.step.shortTime"></td>
+                  <td class="px-gutter-md py-2 text-right no-print">
+                    <div class="inline-flex items-center justify-end gap-1.5">
+                      <button ng-if="::row.step.isApi" type="button" ng-click="openEvidence(row.step, 'api', $event)" ng-class="row.step.statusMeta.isFail ? 'border-light-error/50 dark:border-dark-error/50 hover:border-light-error dark:hover:border-dark-error' : 'border-light-outline dark:border-dark-outline hover:border-light-primary dark:hover:border-dark-primary'" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                        <svg class="w-3.5 h-3.5" ng-class="row.step.statusMeta.isFail ? 'text-light-error dark:text-dark-error' : 'text-light-primary dark:text-dark-primary'" aria-hidden="true"><use href="#at-icon-braces"></use></svg>
+                        <span>View API message</span>
+                      </button>
+                      <button ng-if="::row.step.hasScreenshot" type="button" ng-click="openEvidence(row.step, 'screenshot', $event)" aria-label="View screenshot for step {{::row.step.stepno}}" title="View screenshot" class="inline-flex items-center justify-center w-7 h-7 rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                        <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-camera"></use></svg>
+                      </button>
+                      <button ng-if="::row.step.hasComparison" type="button" ng-click="openEvidence(row.step, 'comparison', $event)" aria-label="Compare images for step {{::row.step.stepno}}" title="Compare images" class="inline-flex items-center justify-center w-7 h-7 rounded border border-light-outline dark:border-dark-outline bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                        <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-columns-2"></use></svg>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+
+                <!-- Auto-expanded Assertion Error Detail -->
+                <tr ng-repeat-end ng-if="row.kind === 'step' && row.step.failureInfo" class="bg-light-error-container/10 dark:bg-dark-error-container/10 border-l-2 border-l-light-error dark:border-l-dark-error">
+                  <td colspan="6" class="px-gutter-lg py-gutter-md">
+                    <div class="rounded bg-light-surface dark:bg-dark-surface border border-light-error/40 dark:border-dark-error/40 p-gutter-md flex flex-col gap-gutter-sm">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-label text-label-sm uppercase text-light-error dark:text-dark-error" ng-bind="row.step.failureInfo.title"></span>
+                        <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="'Step #' + row.step.stepno + ' · ' + row.step.stepName"></span>
+                      </div>
+                      <div ng-if="row.step.failureInfo.expected || row.step.failureInfo.actual" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm font-mono text-mono-sm">
+                        <div ng-if="row.step.failureInfo.expected" class="p-2.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline">
+                          <span class="block font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted mb-1">Expected</span>
+                          <span class="text-light-success dark:text-dark-success at-prewrap" ng-bind="row.step.failureInfo.expected"></span>
+                        </div>
+                        <div ng-if="row.step.failureInfo.actual" class="p-2.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-error/40 dark:border-dark-error/40">
+                          <span class="block font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted mb-1">Actual</span>
+                          <span class="text-light-error dark:text-dark-error at-prewrap" ng-bind="row.step.failureInfo.actual"></span>
+                        </div>
+                      </div>
+                      <div ng-if="!row.step.failureInfo.expected || !row.step.failureInfo.actual" class="p-2.5 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-error/30 dark:border-dark-error/30 font-mono text-mono-sm text-light-error dark:text-dark-error at-prewrap" ng-bind="formatStepDesc(row.step)"></div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Group View Matrix Table (BRO=ALL; Addition F: composed from existing tokens) -->
+          <div ng-if="activeView === 'ALL' && pagedRows.length > 0" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="border-b border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-2 font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted w-16">Step</th>
+                  <th scope="col" class="px-gutter-md py-2 font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted w-48">Action</th>
+                  <th scope="col" class="px-gutter-md py-2 font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Description</th>
+                  <th scope="col" ng-repeat="bv in browserViews track by bv.id" class="px-gutter-md py-2 font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="bv.shortLabel"></th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline dark:divide-dark-outline">
+                <tr ng-repeat="row in pagedRows track by row.id">
+                  <td ng-if="row.kind === 'iteration'" colspan="{{3 + browserViews.length}}" class="px-gutter-lg py-gutter-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border-b border-light-outline dark:border-dark-outline">
+                    <button type="button" ng-click="toggleIteration(row.id)" class="inline-flex items-center gap-2 font-label text-label-md">
+                      <svg class="w-4 h-4" aria-hidden="true"><use ng-attr-href="{{collapsedIterations[row.id] ? '#at-icon-chevron-right' : '#at-icon-chevron-down'}}"></use></svg>
+                      <span ng-bind="row.iteration.name"></span>
+                    </button>
+                  </td>
+                  <td ng-if="row.kind === 'reusable'" colspan="{{3 + browserViews.length}}" class="px-gutter-lg py-2 bg-light-surface dark:bg-dark-surface" ng-style="{'padding-left': (16 + row.depth * 20) + 'px'}">
+                    <button type="button" ng-click="toggleReusable(row.id)" class="inline-flex items-center gap-2 font-label text-label-md border-l-2 border-light-primary dark:border-dark-primary pl-gutter-sm">
+                      <svg class="w-3.5 h-3.5" aria-hidden="true"><use ng-attr-href="{{collapsedReusables[row.id] ? '#at-icon-chevron-right' : '#at-icon-chevron-down'}}"></use></svg>
+                      <span ng-bind="row.name"></span>
+                    </button>
+                  </td>
+                  <td ng-if="row.kind === 'step'" class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="::row.step.stepno"></td>
+                  <td ng-if="row.kind === 'step'" class="px-gutter-md py-2 font-mono text-mono-sm font-medium" ng-bind="::row.step.action"></td>
+                  <td ng-if="row.kind === 'step'" class="px-gutter-md py-2 text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="::(row.step.designName || row.step.rawDescription)"></td>
+                  <td ng-if="row.kind === 'step'" ng-repeat="bv in browserViews track by bv.id" class="px-gutter-md py-2">
+                    <div ng-if="row.cells[bv.id]" class="flex flex-col gap-0.5">
+                      <span ng-class="row.cells[bv.id].statusMeta.pillClass" class="inline-flex w-fit items-center gap-1 px-2 py-0.5 rounded font-label text-label-sm" ng-bind="row.cells[bv.id].statusMeta.label"></span>
+                      <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="row.cells[bv.id].shortTime"></span>
+                    </div>
+                    <span ng-if="!row.cells[bv.id]" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">N/A</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div ng-if="pagedRows.length === 0" class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+            <svg class="w-8 h-8 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"><use href="#at-icon-search-x"></use></svg>
+            <p class="font-headline text-title-sm">No steps match the active filters</p>
+            <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Reset the status chips or search query to view all steps.</p>
+            <button type="button" ng-click="resetStepFilters()" class="mt-1 px-gutter-md py-1.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md no-print">Reset filters</button>
+          </div>
+
+          <!-- Footer Actions & Pagination -->
+          <div class="px-gutter-lg py-gutter-md border-t border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <a href="summary.html" class="inline-flex items-center gap-1.5 font-label text-label-md text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                <svg class="w-4 h-4" aria-hidden="true"><use href="#at-icon-arrow-left"></use></svg> Back to summary
+              </a>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="totalFilteredSteps + ' matching steps'"></span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm no-print">
+              <div ng-if="totalStepPages > 1" class="inline-flex items-center gap-1 mr-2">
+                <button type="button" ng-disabled="currentPage <= 1" ng-click="setStepPage(currentPage - 1)" class="px-2 py-1 rounded border border-light-outline dark:border-dark-outline text-body-sm disabled:opacity-40">Prev</button>
+                <span class="font-mono text-mono-sm px-2 tabular-nums" ng-bind="currentPage + ' / ' + totalStepPages"></span>
+                <button type="button" ng-disabled="currentPage >= totalStepPages" ng-click="setStepPage(currentPage + 1)" class="px-2 py-1 rounded border border-light-outline dark:border-dark-outline text-body-sm disabled:opacity-40">Next</button>
+              </div>
+              <a ng-href="{{rawLogHref}}" download class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-label-md hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-download"></use></svg> Download log
+              </a>
+              <a ng-if="perfReport" ng-href="{{perfHref}}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-label-md hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-gauge"></use></svg> Performance report
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Step Evidence Overlay Scrim -->
+  <div id="drawer-backdrop" ng-if="drawerOpen" ng-click="closeEvidence()" aria-hidden="true" class="fixed inset-0 bg-black/35 dark:bg-black/60 z-20 no-print"></div>
+
+  <!-- Step Evidence Drawer Overlay (640px default, expandable to 960px) -->
+  <aside id="evidence-drawer" ng-if="drawerOpen" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1" ng-class="drawer.expanded ? 'max-w-[960px]' : 'max-w-[640px]'" class="fixed inset-y-0 right-0 w-full bg-light-surface-container dark:bg-dark-surface-container border-l border-light-outline dark:border-dark-outline flex flex-col z-30 transition-all duration-drawer-slide shadow-xl no-print">
+    <!-- Drawer Header -->
+    <header class="px-gutter-lg py-gutter-md border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-gutter-sm shrink-0">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <span class="px-2 py-0.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline font-mono text-mono-sm tabular-nums" ng-bind="'Step #' + activeDrawerStep.stepno"></span>
+        <h2 id="drawer-title" class="font-mono text-mono-md font-semibold truncate" ng-bind="activeDrawerStep.stepName"></h2>
+        <span ng-class="activeDrawerStep.statusMeta.pillClass" class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label text-label-sm">
+          <svg ng-if="activeDrawerStep.statusMeta.icon" class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{'#at-icon-' + activeDrawerStep.statusMeta.icon}}"></use></svg>
+          <span ng-bind="activeDrawerStep.statusMeta.label"></span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <div ng-if="drawerApiList.length > 0 && activeDrawerTab === 'api'" class="inline-flex items-center gap-1 mr-1">
+          <button type="button" id="drawer-prev-api" ng-disabled="drawerApiIndex <= 0" ng-click="stepDrawerApi(-1)" title="Previous API call" aria-label="Previous API call" class="p-1.5 rounded border border-light-outline dark:border-dark-outline hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover disabled:opacity-40">
+            <svg class="w-4 h-4" aria-hidden="true"><use href="#at-icon-chevron-left"></use></svg>
+          </button>
+          <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted px-1 tabular-nums" ng-bind="(drawerApiIndex >= 0 ? (drawerApiIndex + 1) : 1) + ' / ' + drawerApiList.length"></span>
+          <button type="button" id="drawer-next-api" ng-disabled="drawerApiIndex >= drawerApiList.length - 1" ng-click="stepDrawerApi(1)" title="Next API call" aria-label="Next API call" class="p-1.5 rounded border border-light-outline dark:border-dark-outline hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover disabled:opacity-40">
+            <svg class="w-4 h-4" aria-hidden="true"><use href="#at-icon-chevron-right"></use></svg>
+          </button>
+        </div>
+
+        <button type="button" id="drawer-expand-btn" ng-click="toggleDrawerExpand()" title="{{drawer.expanded ? 'Narrow view (640px)' : 'Expand to wide view (960px)'}}" aria-label="{{drawer.expanded ? 'Restore drawer width' : 'Expand drawer'}}" class="p-1.5 rounded border border-light-outline dark:border-dark-outline hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover">
+          <svg class="w-4 h-4" aria-hidden="true"><use ng-attr-href="{{drawer.expanded ? '#at-icon-minimize-2' : '#at-icon-maximize-2'}}"></use></svg>
+        </button>
+        <span class="hidden sm:inline font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted px-1">Esc to close</span>
+        <button type="button" id="drawer-close-btn" ng-click="closeEvidence()" aria-label="Close drawer" class="p-1.5 rounded border border-light-outline dark:border-dark-outline hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover inline-flex items-center justify-center">
+          <svg class="w-4 h-4" aria-hidden="true"><use href="#at-icon-x"></use></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Drawer Tabs -->
+    <div role="tablist" aria-label="Evidence views" class="px-gutter-lg border-b border-light-outline dark:border-dark-outline flex items-center gap-gutter-lg shrink-0">
+      <button type="button" role="tab" id="drawer-tab-screenshot" aria-selected="{{activeDrawerTab === 'screenshot' ? 'true' : 'false'}}" ng-click="switchDrawerTab('screenshot')" ng-class="activeDrawerTab === 'screenshot' ? 'border-light-primary dark:border-dark-primary text-light-on-surface dark:text-dark-on-surface' : 'border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="py-gutter-sm border-b-2 font-label text-label-md transition-colors duration-state-change">Screenshot</button>
+      <button type="button" role="tab" id="drawer-tab-api" aria-selected="{{activeDrawerTab === 'api' ? 'true' : 'false'}}" ng-click="switchDrawerTab('api')" ng-class="activeDrawerTab === 'api' ? 'border-light-primary dark:border-dark-primary text-light-on-surface dark:text-dark-on-surface' : 'border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="py-gutter-sm border-b-2 font-label text-label-md transition-colors duration-state-change">API Message</button>
+      <button type="button" role="tab" id="drawer-tab-comparison" ng-if="activeDrawerStep.hasComparison" aria-selected="{{activeDrawerTab === 'comparison' ? 'true' : 'false'}}" ng-click="switchDrawerTab('comparison')" ng-class="activeDrawerTab === 'comparison' ? 'border-light-primary dark:border-dark-primary text-light-on-surface dark:text-dark-on-surface' : 'border-transparent text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="py-gutter-sm border-b-2 font-label text-label-md transition-colors duration-state-change">Comparison</button>
+    </div>
+
+    <!-- API Message Panel -->
+    <div id="panel-api" ng-if="activeDrawerTab === 'api'" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Empty if not an API step -->
+      <div ng-if="!activeDrawerStep.isApi" class="p-gutter-xl border border-light-outline dark:border-dark-outline rounded-md text-center text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        No API message captured for step #{{activeDrawerStep.stepno}}.
+      </div>
+
+      <div ng-if="activeDrawerStep.isApi" class="flex flex-col gap-gutter-lg">
+        <!-- Top Summary Strip -->
+        <div ng-class="(activeDrawerStep.statusMeta.isFail || (activeDrawerStep.api.statusCode && activeDrawerStep.api.statusCode >= 400) || activeDrawerStep.failureInfo) ? 'border-light-error/50 dark:border-dark-error/50' : 'border-light-outline dark:border-dark-outline'" class="bg-light-surface dark:bg-dark-surface border rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm font-semibold shrink-0" ng-bind="activeDrawerStep.api.method"></span>
+              <code class="font-mono text-mono-sm truncate" title="{{activeDrawerStep.api.endpoint}}" ng-bind="activeDrawerStep.api.endpoint || '(endpoint not set)'"></code>
+            </div>
+            <button type="button" ng-click="copyDrawerItem('url')" aria-label="Copy URL" title="Copy URL" class="inline-flex items-center gap-1 px-2 py-1 rounded hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-light-on-surface-muted dark:text-dark-on-surface-muted font-label text-label-sm shrink-0">
+              <svg class="w-3.5 h-3.5" aria-hidden="true"><use ng-attr-href="{{drawerCopiedBadge === 'url' ? '#at-icon-check' : '#at-icon-copy'}}"></use></svg>
+              <span ng-if="drawerCopiedBadge === 'url'">Copied</span>
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-md text-mono-sm font-mono tabular-nums">
+            <span ng-if="activeDrawerStep.api.statusCode" ng-class="activeDrawerStep.api.statusCode >= 400 ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container' : 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container'" class="px-2 py-0.5 rounded font-semibold" ng-bind="activeDrawerStep.api.statusCode + (activeDrawerStep.api.statusText ? (' ' + activeDrawerStep.api.statusText) : '')"></span>
+            <span ng-if="!activeDrawerStep.api.statusCode" class="px-2 py-0.5 rounded bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-semibold">Request Failed</span>
+            <span ng-if="activeDrawerStep.api.latencyMs !== null" class="text-light-on-surface-muted dark:text-dark-on-surface-muted">Time: <strong class="text-light-on-surface dark:text-dark-on-surface" ng-bind="activeDrawerStep.api.latencyMs + ' ms'"></strong></span>
+            <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted">Size: <strong class="text-light-on-surface dark:text-dark-on-surface" ng-bind="drawerTotalSizeText"></strong></span>
+            <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="activeDrawerStep.shortTime"></span>
+          </div>
+        </div>
+
+        <!-- Failed-Run Hint Banner -->
+        <div ng-if="activeDrawerStep.statusMeta.isFail || (activeDrawerStep.api.statusCode && activeDrawerStep.api.statusCode >= 400) || activeDrawerStep.failureInfo" class="p-gutter-md rounded-md bg-light-error-container/30 dark:bg-dark-error-container/30 border border-light-error/40 dark:border-dark-error/40 flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-start gap-2 text-body-sm min-w-0">
+            <svg class="w-4 h-4 mt-0.5 text-light-error dark:text-dark-error shrink-0" aria-hidden="true"><use href="#at-icon-alert-circle"></use></svg>
+            <span class="at-prewrap" ng-bind="getApiErrorHint(activeDrawerStep)"></span>
+          </div>
+          <!-- Phase 2 Deferred Slot (gated behind HISTORY_ENABLED = false) -->
+          <button type="button" ng-if="HISTORY_ENABLED" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline font-label text-label-sm">
+            Compare with previous passing call
+          </button>
+        </div>
+
+        <!-- Controls Row -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="inline-flex rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-0.5">
+            <button type="button" ng-if="activeDrawerStep.api.hasRequestFile || activeDrawerStep.api.headers.length > 0" ng-click="setDrawerPaneMode('request')" ng-class="drawer.paneMode === 'request' ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'" class="px-2.5 py-1 rounded-sm font-label text-label-sm" ng-bind="activeDrawerStep.api.hasRequestFile ? 'Request' : 'Headers'"></button>
+            <button type="button" ng-click="setDrawerPaneMode('response')" ng-class="drawer.paneMode === 'response' ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'" class="px-2.5 py-1 rounded-sm font-label text-label-sm">Response</button>
+            <button type="button" ng-if="activeDrawerStep.api.hasRequestFile || activeDrawerStep.api.headers.length > 0" ng-click="setDrawerPaneMode('both')" ng-class="drawer.paneMode === 'both' ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'" class="px-2.5 py-1 rounded-sm font-label text-label-sm">Both side by side</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <div class="relative w-44">
+              <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><use href="#at-icon-search"></use></svg>
+              <input type="search" ng-model="drawer.searchQuery" ng-change="refreshDrawerPayloads()" placeholder="Find in payload..." aria-label="Search payload" class="w-full pl-7 pr-2 py-1 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-sm">
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-body-sm cursor-pointer">
+              <input type="checkbox" ng-model="drawer.highlightVars" ng-change="refreshDrawerPayloads()" class="rounded text-light-primary dark:text-dark-primary">
+              <span>Highlight <code class="font-mono text-mono-sm">%var%</code></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Request & Response Grid (Failed Response moves FIRST full-width on top unless expanded; passing side-by-side) -->
+        <div ng-class="(drawer.paneMode === 'both' && !isDrawerFailedApi()) ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'" class="grid gap-gutter-md items-start">
+          <!-- Request Section -->
+          <section id="sec-request" ng-if="drawer.paneMode === 'both' || drawer.paneMode === 'request'" ng-class="isDrawerFailedApi() ? 'order-2' : 'order-1'" class="border border-light-outline dark:border-dark-outline rounded-md flex flex-col overflow-hidden">
+            <div class="px-gutter-md py-gutter-sm bg-light-surface-container-high dark:bg-dark-surface-container-high border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-2">
+              <span class="font-label text-label-sm uppercase" ng-bind="activeDrawerStep.api.hasRequestFile ? 'Request' : 'Request Headers'"></span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" ng-click="copyDrawerItem('curl')" class="px-2 py-0.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-label-sm" ng-bind="drawerCopiedBadge === 'curl' ? 'Copied cURL' : 'Copy cURL'"></button>
+                <button type="button" ng-if="drawerReqState.ok && drawerReqState.rawText" ng-click="copyDrawerItem('req')" class="px-2 py-0.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-label-sm" ng-bind="drawerCopiedBadge === 'req' ? 'Copied' : 'Copy'"></button>
+                <button type="button" ng-if="drawerReqState.ok && drawerReqState.rawText" ng-click="downloadDrawerBody('req')" class="px-2 py-0.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-label-sm">.json</button>
+              </div>
+            </div>
+
+            <!-- Request Headers -->
+            <div class="p-gutter-md border-b border-light-outline dark:border-dark-outline">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="'Headers (' + activeDrawerStep.api.headers.length + ')'"></span>
+                <button type="button" id="drawer-reveal-secrets-btn" ng-click="toggleDrawerSecrets()" class="font-label text-label-sm text-light-primary dark:text-dark-primary hover:underline" ng-bind="drawer.maskSecrets ? 'Reveal secrets' : 'Hide secrets'"></button>
+              </div>
+              <div ng-if="activeDrawerStep.api.headers.length === 0" class="text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">No custom headers set for this request.</div>
+              <table ng-if="activeDrawerStep.api.headers.length > 0" class="w-full font-mono text-mono-sm">
+                <tbody>
+                  <tr ng-repeat="h in activeDrawerStep.api.headers track by $index" class="border-b border-light-outline dark:border-dark-outline last:border-b-0">
+                    <td class="py-1 pr-2 text-light-on-surface-muted dark:text-dark-on-surface-muted align-top whitespace-nowrap" ng-bind="h.name"></td>
+                    <td class="py-1 break-all drawer-header-val" ng-class="isSecretHeader(h.name) && (activeDrawerStep.api.statusCode === 401 || activeDrawerStep.api.statusCode === 403) ? 'text-light-error dark:text-dark-error' : ''" ng-bind="formatDrawerHeader(h)"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Request Body (for POST/PUT) -->
+            <div ng-if="activeDrawerStep.api.hasRequestFile">
+              <div ng-if="drawerReqState.ok && drawerReqState.view && !drawerReqState.view.isEmpty">
+                <div class="px-gutter-md py-1.5 border-b border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface flex items-center justify-between gap-2 text-mono-sm">
+                  <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="'Body (' + drawerReqState.view.sizeText + ')'"></span>
+                  <div ng-if="drawerReqState.view.isJson" class="flex items-center gap-1.5">
+                    <button type="button" ng-click="setAllJsonCollapsed('req', true)" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Collapse</button>
+                    <button type="button" ng-click="setAllJsonCollapsed('req', false)" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Expand</button>
+                  </div>
+                </div>
+                <div ng-if="drawerReqState.companionTruncated || drawerReqState.view.displayTruncated" class="px-gutter-md py-1.5 bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container text-body-sm flex items-center justify-between gap-2">
+                  <span ng-bind="drawerReqState.companionTruncated ? 'Captured body truncated at 2 MB.' : 'Truncated for smooth display.'"></span>
+                  <button type="button" ng-if="drawerReqState.view.displayTruncated && !drawerShowFullReq" ng-click="revealFullPayload('req')" class="underline font-label text-label-sm">Show all</button>
+                </div>
+                <div class="p-gutter-md bg-light-surface dark:bg-dark-surface font-mono text-mono-sm overflow-x-auto leading-relaxed">
+                  <div ng-repeat="ln in drawerReqState.view.lines track by ln.lineNo" ng-if="!isDrawerLineHidden('req', ln.lineNo)" class="flex items-start">
+                    <span class="w-7 shrink-0 text-right pr-2 text-light-on-surface-muted dark:text-dark-on-surface-muted select-none tabular-nums" ng-bind="ln.lineNo"></span>
+                    <button type="button" ng-if="ln.collapsible" ng-click="toggleJsonBlock('req', ln.openLineNo)" aria-label="Toggle JSON block" class="mr-1 text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-primary dark:hover:text-dark-primary select-none shrink-0" ng-bind="drawerCollapsedReq[ln.openLineNo] ? '+' : '-'"></button>
+                    <span ng-if="!ln.collapsible" class="mr-1 w-2 shrink-0"></span>
+                    <span class="whitespace-pre font-mono"><span ng-repeat="seg in (drawerCollapsedReq[ln.openLineNo] && ln.collapsedSegments ? ln.collapsedSegments : ln.segments) track by $index" ng-class="seg.type === 'var' ? 'px-1 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container' : (seg.type === 'match' ? 'px-0.5 rounded bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container' : '')" title="{{seg.varLabel ? ('Stored var: ' + seg.varLabel) : ''}}" ng-bind="seg.text"></span></span>
+                  </div>
+                </div>
+              </div>
+              <div ng-if="drawerReqState.loading" class="p-gutter-md text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Loading request payload...</div>
+              <div ng-if="!drawerReqState.loading && (!drawerReqState.ok || (drawerReqState.view && drawerReqState.view.isEmpty))" class="p-gutter-md text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                <span ng-if="drawerReqState.reason === 'file-protocol-no-companion'">Open from a web server or re-run to enable body view.</span>
+                <span ng-if="drawerReqState.reason !== 'file-protocol-no-companion'">Not captured — no request body file was recorded for this step.</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Response Section -->
+          <section id="sec-response" ng-if="drawer.paneMode === 'both' || drawer.paneMode === 'response'" ng-class="isDrawerFailedApi() ? 'order-1 border-light-error/50 dark:border-dark-error/50' : 'order-2 border-light-outline dark:border-dark-outline'" class="border rounded-md flex flex-col overflow-hidden">
+            <div ng-class="isDrawerFailedApi() ? 'bg-light-error-container/40 dark:bg-dark-error-container/40 border-light-error/30 dark:border-dark-error/30 text-light-on-error-container dark:text-dark-on-error-container' : 'bg-light-surface-container-high dark:bg-dark-surface-container-high border-light-outline dark:border-dark-outline'" class="px-gutter-md py-gutter-sm border-b flex flex-wrap items-center justify-between gap-2">
+              <span id="res-heading-label" class="font-label text-label-sm uppercase" ng-bind="isDrawerFailedApi() ? ('Error Response Body' + (activeDrawerStep.api.statusCode ? ' (' + activeDrawerStep.api.statusCode + ')' : '')) : 'Response Body'"></span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" ng-if="drawerResState.ok && drawerResState.view && drawerResState.view.isJson" ng-click="toggleDrawerPretty()" class="px-2 py-0.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm" ng-bind="drawer.prettyMode ? 'Pretty' : 'Raw'"></button>
+                <button type="button" ng-if="drawerResState.ok && drawerResState.rawText" ng-click="copyDrawerItem('res')" class="px-2 py-0.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm" ng-bind="drawerCopiedBadge === 'res' ? 'Copied' : 'Copy'"></button>
+                <button type="button" ng-if="drawerResState.ok && drawerResState.rawText" ng-click="downloadDrawerBody('res')" class="px-2 py-0.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-label text-label-sm">Download</button>
+              </div>
+            </div>
+
+            <div ng-if="drawerResState.ok && drawerResState.view && !drawerResState.view.isEmpty">
+              <div ng-if="drawerResState.view.isJson && drawer.prettyMode" class="px-gutter-md py-1.5 border-b border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface flex items-center justify-between gap-2 text-mono-sm">
+                <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="(drawer.searchQuery && drawerResState.view.matchCount > 0) ? (drawerResState.view.matchCount + ' matches · ' + drawerResState.view.sizeText) : ('JSON · ' + drawerResState.view.sizeText)"></span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" ng-click="setAllJsonCollapsed('res', true)" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Collapse</button>
+                  <button type="button" ng-click="setAllJsonCollapsed('res', false)" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">Expand</button>
+                </div>
+              </div>
+              <div ng-if="drawerResState.companionTruncated || drawerResState.view.displayTruncated" class="px-gutter-md py-1.5 bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container text-body-sm flex items-center justify-between gap-2">
+                <span ng-bind="drawerResState.companionTruncated ? 'Captured body truncated at 2 MB.' : 'Truncated for smooth display.'"></span>
+                <button type="button" ng-if="drawerResState.view.displayTruncated && !drawerShowFullRes" ng-click="revealFullPayload('res')" class="underline font-label text-label-sm">Show all</button>
+              </div>
+              <div ng-class="isDrawerFailedApi() ? 'text-light-error dark:text-dark-error' : ''" class="p-gutter-md bg-light-surface dark:bg-dark-surface font-mono text-mono-sm overflow-x-auto leading-relaxed">
+                <div ng-repeat="ln in drawerResState.view.lines track by ln.lineNo" ng-if="!isDrawerLineHidden('res', ln.lineNo)" class="flex items-start">
+                  <span class="w-7 shrink-0 text-right pr-2 text-light-on-surface-muted dark:text-dark-on-surface-muted select-none tabular-nums" ng-bind="ln.lineNo"></span>
+                  <button type="button" ng-if="ln.collapsible" ng-click="toggleJsonBlock('res', ln.openLineNo)" aria-label="Toggle JSON block" class="mr-1 text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-primary dark:hover:text-dark-primary select-none shrink-0" ng-bind="drawerCollapsedRes[ln.openLineNo] ? '+' : '-'"></button>
+                  <span ng-if="!ln.collapsible" class="mr-1 w-2 shrink-0"></span>
+                  <span class="whitespace-pre font-mono"><span ng-repeat="seg in (drawerCollapsedRes[ln.openLineNo] && ln.collapsedSegments ? ln.collapsedSegments : ln.segments) track by $index" ng-class="seg.type === 'var' ? 'px-1 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container' : (seg.type === 'match' ? 'px-0.5 rounded bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container' : '')" title="{{seg.varLabel ? ('Stored var: ' + seg.varLabel) : ''}}" ng-bind="seg.text"></span></span>
+                </div>
+              </div>
+            </div>
+
+            <div ng-if="drawerResState.loading" class="p-gutter-md text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">Loading response payload...</div>
+            <div ng-if="!drawerResState.loading && drawerResState.ok && drawerResState.view && drawerResState.view.isEmpty" class="p-gutter-md text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              Empty response body (0 B).
+            </div>
+            <div ng-if="!drawerResState.loading && !drawerResState.ok" class="p-gutter-md text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              <span ng-if="drawerResState.reason === 'file-protocol-no-companion'">Open from a web server or re-run to enable body view.</span>
+              <span ng-if="drawerResState.reason !== 'file-protocol-no-companion'">Not captured — response body file was not saved for this step.</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screenshot Panel -->
+    <div id="panel-screenshot" ng-if="activeDrawerTab === 'screenshot'" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+      <div ng-if="activeDrawerStep.hasScreenshot" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <button type="button" ng-click="setDrawerZoom('100')" ng-class="drawer.screenshotZoom === '100' ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container border-light-primary dark:border-dark-primary' : 'border-light-outline dark:border-dark-outline'" class="px-2 py-1 rounded border font-mono text-mono-sm">100%</button>
+            <button type="button" ng-click="setDrawerZoom('150')" ng-class="drawer.screenshotZoom === '150' ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container border-light-primary dark:border-dark-primary' : 'border-light-outline dark:border-dark-outline'" class="px-2 py-1 rounded border font-mono text-mono-sm">150%</button>
+            <button type="button" ng-click="setDrawerZoom('fit')" ng-class="drawer.screenshotZoom === 'fit' ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container border-light-primary dark:border-dark-primary' : 'border-light-outline dark:border-dark-outline'" class="px-2 py-1 rounded border font-mono text-mono-sm">Fit</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <a ng-href="{{drawerScreenshotSrc}}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border border-light-outline dark:border-dark-outline font-label text-label-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover">Open in new tab</a>
+            <a ng-href="{{drawerScreenshotSrc}}" download class="px-2.5 py-1 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-sm">Download</a>
+          </div>
+        </div>
+        <div class="border border-light-outline dark:border-dark-outline rounded-md bg-light-surface dark:bg-dark-surface p-gutter-md overflow-auto flex justify-center">
+          <img ng-src="{{drawerScreenshotSrc}}" alt="Step {{activeDrawerStep.stepno}} screenshot" ng-class="drawer.screenshotZoom === 'fit' ? 'max-w-full max-h-[68vh] object-contain' : (drawer.screenshotZoom === '150' ? 'max-w-none w-[150%]' : 'max-w-none w-auto')" class="rounded border border-light-outline dark:border-dark-outline">
+        </div>
+        <div ng-if="drawerGalenObjects.length > 0" class="border border-light-outline dark:border-dark-outline rounded-md bg-light-surface dark:bg-dark-surface p-gutter-md flex flex-col gap-1.5">
+          <span class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Captured Element Regions</span>
+          <div ng-repeat="obj in drawerGalenObjects track by $index" class="flex items-center justify-between font-mono text-mono-sm">
+            <span class="font-medium" ng-bind="obj.name"></span>
+            <span class="text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="'x:' + obj.x + ' y:' + obj.y + ' · ' + obj.w + '×' + obj.h + 'px'"></span>
+          </div>
+        </div>
+      </div>
+
+      <div ng-if="!activeDrawerStep.hasScreenshot" class="border border-light-outline dark:border-dark-outline rounded-md bg-light-surface dark:bg-dark-surface p-gutter-xl text-center font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+        No browser screenshot captured for step #{{activeDrawerStep.stepno}}.
+      </div>
+    </div>
+
+    <!-- Comparison Panel (only rendered when image comparison data exists) -->
+    <div id="panel-comparison" ng-if="activeDrawerTab === 'comparison' && activeDrawerStep.hasComparison" class="flex-1 overflow-y-auto p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+        <div class="border border-light-outline dark:border-dark-outline rounded-md p-gutter-md flex flex-col gap-2">
+          <span class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Expected Image</span>
+          <a ng-href="{{drawerComparison.expected}}" target="_blank" rel="noopener noreferrer" class="block bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded overflow-hidden">
+            <img ng-src="{{drawerComparison.expected}}" alt="Expected screenshot" class="w-full h-auto">
+          </a>
+        </div>
+        <div class="border border-light-outline dark:border-dark-outline rounded-md p-gutter-md flex flex-col gap-2">
+          <span class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Actual Image</span>
+          <a ng-href="{{drawerComparison.actual}}" target="_blank" rel="noopener noreferrer" class="block bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded overflow-hidden">
+            <img ng-src="{{drawerComparison.actual}}" alt="Actual screenshot" class="w-full h-auto">
+          </a>
+        </div>
+        <div class="border border-light-outline dark:border-dark-outline rounded-md p-gutter-md flex flex-col gap-2">
+          <span class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Comparison Diff</span>
+          <a ng-href="{{drawerComparison.comparison}}" target="_blank" rel="noopener noreferrer" class="block bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline rounded overflow-hidden">
+            <img ng-src="{{drawerComparison.comparison}}" alt="Comparison diff map" class="w-full h-auto">
+          </a>
+        </div>
+      </div>
+    </div>
+  </aside>
+</body>
+</html>

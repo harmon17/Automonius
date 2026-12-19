@@ -1,0 +1,1 @@
+{"_id":"6b1df9064d1d830015e6e2b5","firstName":"Ava","lastName":"Sterling","birthdate":"1992-05-14","email":"ava.sterling@example.com","phone":"8005551234","street1":"123 Mobile Way","city":"Austin","stateProvince":"TX","postalCode":"78701","country":"USA","owner":"6b1df906cd7f140015923937","__v":0}

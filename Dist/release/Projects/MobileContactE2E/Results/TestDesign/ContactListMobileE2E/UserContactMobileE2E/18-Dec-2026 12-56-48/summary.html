@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<!--
+ * Copyright 2026 Henrie Kenneth Mesa (Modified for AutoTest)
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+-->
+<html lang="en" ng-app="summaryReport" ng-controller="TestSet">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="../../../../media-ui-v1/images/favicon.png">
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem('autotest.report.theme');
+        if (m !== 'light' && m !== 'dark' && m !== 'system') m = 'system';
+        var dark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme-mode', m);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" type="text/css" href="../../../../media-ui-v1/css/report-ui.css">
+  <script src="../../../../media-ui-v1/js/angular.min.js"></script>
+  <script src="data.js"></script>
+  <script src="../../../../media-ui-v1/js/report-icons.js"></script>
+  <script src="../../../../media-ui-v1/js/report-common.js"></script>
+  <script src="../../../../media-ui-v1/js/summary-app.js"></script>
+  <title ng-bind="'Run Summary — ' + Title + ' — AutoTest'">Run Summary — AutoTest</title>
+</head>
+<body ng-cloak class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-theme-switch">
+  <div class="min-h-screen flex">
+    <!-- Left Sidebar -->
+    <aside id="sidebar" ng-class="sidebarCollapsed ? 'w-14' : 'w-56'" class="shrink-0 bg-light-surface-container dark:bg-dark-surface-container border-r border-light-outline dark:border-dark-outline flex flex-col min-h-screen transition-colors duration-theme-switch">
+      <div class="h-13 px-gutter-lg py-gutter-md border-b border-light-outline dark:border-dark-outline flex items-center justify-between">
+        <div class="flex items-center gap-gutter-sm overflow-hidden" ng-hide="sidebarCollapsed">
+          <div class="w-6 h-6 rounded bg-light-primary dark:bg-dark-primary flex items-center justify-center shrink-0">
+            <svg class="w-3.5 h-3.5 text-light-on-primary dark:text-dark-on-primary" aria-hidden="true"><use href="#at-icon-terminal"></use></svg>
+          </div>
+          <span class="font-headline text-title-sm tracking-tight text-light-on-surface dark:text-dark-on-surface">AutoTest</span>
+        </div>
+        <button id="collapse-sidebar-btn" type="button" ng-click="toggleSidebar()" aria-label="{{sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}}" title="{{sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}}" class="p-1 rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover transition-colors duration-state-change">
+          <svg class="w-4 h-4" aria-hidden="true"><use ng-attr-href="{{sidebarCollapsed ? '#at-icon-panel-left-open' : '#at-icon-panel-left-close'}}"></use></svg>
+        </button>
+      </div>
+
+      <nav aria-label="Primary navigation" class="flex-1 p-gutter-sm flex flex-col gap-gutter-xs">
+        <a href="summary.html" aria-current="page" title="Summary" class="relative flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-label text-label-md">
+          <span class="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-light-primary dark:bg-dark-primary rounded-r"></span>
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-layout-dashboard"></use></svg>
+          <span ng-hide="sidebarCollapsed">Summary</span>
+        </a>
+        <a ng-href="{{firstTestHref}}" title="Test Cases" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md transition-colors duration-state-change">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-list-checks"></use></svg>
+          <span ng-hide="sidebarCollapsed">Test Cases</span>
+        </a>
+        <a href="console.html" title="Console Log" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md transition-colors duration-state-change">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-scroll-text"></use></svg>
+          <span ng-hide="sidebarCollapsed">Console Log</span>
+        </a>
+        <a ng-if="Details.axeReport" href="aXe/aXe.html" target="_blank" rel="noopener noreferrer" title="Accessibility (aXe)" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md transition-colors duration-state-change">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-accessibility"></use></svg>
+          <span ng-hide="sidebarCollapsed">Accessibility (aXe)</span>
+        </a>
+        <a ng-if="Details.bddReport" ng-href="{{bddHref}}" target="_blank" rel="noopener noreferrer" title="BDD Report" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md transition-colors duration-state-change">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-file-code-2"></use></svg>
+          <span ng-hide="sidebarCollapsed">BDD Report</span>
+        </a>
+        <a ng-if="Details.perfReport" href="perfReport.html" target="_blank" rel="noopener noreferrer" title="Performance" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover font-label text-label-md transition-colors duration-state-change">
+          <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-gauge"></use></svg>
+          <span ng-hide="sidebarCollapsed">Performance</span>
+        </a>
+      </nav>
+
+      <div class="p-gutter-md border-t border-light-outline dark:border-dark-outline" ng-hide="sidebarCollapsed">
+        <div class="flex items-center justify-between text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+          <span>Engine v2.0</span>
+          <span class="font-mono text-mono-sm" ng-bind="Details.projectName"></span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 h-13 px-gutter-xl py-gutter-sm bg-light-surface-container dark:bg-dark-surface-container border-b border-light-outline dark:border-dark-outline flex items-center justify-between gap-gutter-lg">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-sm text-body-sm min-w-0">
+          <!-- Phase 2 slot: Run #N -->
+          <span ng-if="HISTORY_ENABLED && currentRunNumber" class="inline-flex items-center gap-gutter-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="'Run #' + currentRunNumber"></span>
+            <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"><use href="#at-icon-chevron-right"></use></svg>
+          </span>
+          <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate">Run Summary</span>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm no-print">
+          <div class="relative w-64 hidden md:block">
+            <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><use href="#at-icon-search"></use></svg>
+            <input type="search" ng-model="globalSearch" ng-change="currentPage=1; applyFilters()" placeholder="Search scenarios, cases, browsers..." aria-label="Global search" class="w-full pl-8 pr-gutter-sm py-1.5 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted dark:placeholder:text-dark-on-surface-muted">
+          </div>
+
+          <span ng-if="Details.startTime" class="hidden lg:inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-clock"></use></svg>
+            <span ng-bind="Details.startTime"></span>
+          </span>
+
+          <!-- Theme Selector -->
+          <div id="theme-menu-wrap" class="relative">
+            <button id="theme-toggle" type="button" ng-click="themeMenuOpen = !themeMenuOpen" aria-label="Theme settings" aria-haspopup="menu" aria-expanded="{{themeMenuOpen ? 'true' : 'false'}}" class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover transition-colors duration-state-change">
+              <svg class="w-4 h-4 hidden dark:block" aria-hidden="true"><use href="#at-icon-sun"></use></svg>
+              <svg class="w-4 h-4 block dark:hidden" aria-hidden="true"><use href="#at-icon-moon"></use></svg>
+            </button>
+            <div id="theme-popover" ng-if="themeMenuOpen" role="menu" aria-label="Theme mode" class="absolute right-0 mt-1.5 w-40 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-1 z-40 flex flex-col gap-0.5">
+              <button type="button" role="menuitemradio" aria-checked="{{themeMode === 'light' ? 'true' : 'false'}}" ng-click="setThemeMode('light')" class="flex items-center justify-between px-2.5 py-1.5 rounded text-body-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-left">
+                <span class="inline-flex items-center gap-2"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-sun"></use></svg> Light</span>
+                <svg ng-if="themeMode === 'light'" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-check"></use></svg>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="{{themeMode === 'dark' ? 'true' : 'false'}}" ng-click="setThemeMode('dark')" class="flex items-center justify-between px-2.5 py-1.5 rounded text-body-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-left">
+                <span class="inline-flex items-center gap-2"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-moon"></use></svg> Dark</span>
+                <svg ng-if="themeMode === 'dark'" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-check"></use></svg>
+              </button>
+              <button type="button" role="menuitemradio" aria-checked="{{themeMode === 'system' ? 'true' : 'false'}}" ng-click="setThemeMode('system')" class="flex items-center justify-between px-2.5 py-1.5 rounded text-body-sm hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover text-left">
+                <span class="inline-flex items-center gap-2"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-monitor"></use></svg> System</span>
+                <svg ng-if="themeMode === 'system'" class="w-3.5 h-3.5 text-light-primary dark:text-dark-primary" aria-hidden="true"><use href="#at-icon-check"></use></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" ng-click="printReport()" class="inline-flex items-center gap-1.5 px-gutter-md py-1.5 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover transition-colors duration-state-change">
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-printer"></use></svg>
+            <span>Print / PDF</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 w-full max-w-[1440px] mx-auto p-gutter-xl flex flex-col gap-gutter-xl">
+        <!-- Run Header -->
+        <section class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-lg flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" ng-bind="Title"></h1>
+              <span ng-if="summary.allPassed" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container font-label text-label-sm">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-check-circle-2"></use></svg>
+                <span>ALL PASSED</span>
+              </span>
+              <span ng-if="!summary.allPassed && summary.failedTests > 0" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-sm">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-x-circle"></use></svg>
+                <span ng-bind="summary.failedTests + ' FAILED'"></span>
+              </span>
+              <span ng-if="!summary.allPassed && summary.failedTests === 0" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-light-info-container dark:bg-dark-info-container text-light-on-info-container dark:text-dark-on-info-container font-label text-label-sm">
+                <span>NO EXECUTIONS</span>
+              </span>
+              <span ng-if="Details.runConfiguration" class="inline-flex items-center gap-1 px-gutter-sm py-0.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high border border-light-outline dark:border-dark-outline font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="Details.runConfiguration"></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-lg text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              <span class="inline-flex items-center gap-1.5 tabular-nums"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-cpu"></use></svg> Parallel Threads: <strong class="text-light-on-surface dark:text-dark-on-surface font-medium" ng-bind="Details.maxThreads || 1"></strong></span>
+              <span ng-if="Details.startTime" class="inline-flex items-center gap-1.5 font-mono text-mono-sm tabular-nums"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-play"></use></svg> Start: <span ng-bind="Details.startTime"></span></span>
+              <span ng-if="Details.endTime" class="inline-flex items-center gap-1.5 font-mono text-mono-sm tabular-nums"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-flag"></use></svg> End: <span ng-bind="Details.endTime"></span></span>
+              <span ng-if="Details.exeTime" class="inline-flex items-center gap-1.5 font-mono text-mono-sm tabular-nums"><svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-timer"></use></svg> Duration: <strong class="text-light-on-surface dark:text-dark-on-surface" ng-bind="Details.exeTime"></strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- All Tests Passed Banner -->
+        <div ng-if="summary.allPassed" class="bg-light-success-container dark:bg-dark-success-container border border-light-success/30 dark:border-dark-success/30 rounded-md px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm text-light-on-success-container dark:text-dark-on-success-container">
+            <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="#at-icon-shield-check"></use></svg>
+            <span class="font-body text-body-sm" ng-bind="'All ' + summary.totalTests + ' test ' + (summary.totalTests === 1 ? 'case' : 'cases') + ' across ' + summary.browserCount + ' browser ' + (summary.browserCount === 1 ? 'target' : 'targets') + ' passed with zero assertion or API failures.'"></span>
+          </div>
+          <span class="font-mono text-mono-sm text-light-on-success-container dark:text-dark-on-success-container tabular-nums" ng-bind="summary.passRateText + ' pass rate'"></span>
+        </div>
+
+        <!-- KPI Row (5 compact cards; delta chips gated behind HISTORY_ENABLED) -->
+        <section aria-label="Key metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-lg">
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between min-h-[18px]">
+              <span class="font-label text-label-sm uppercase whitespace-nowrap text-light-on-surface-muted dark:text-dark-on-surface-muted">Total Tests</span>
+              <span ng-if="HISTORY_ENABLED" class="kpi-delta font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums"></span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 min-h-[30px]">
+              <span class="kpi-value font-headline text-headline-lg tabular-nums leading-none" ng-bind="summary.totalTests"></span>
+              <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="summary.scenarioCount + ' ' + (summary.scenarioCount === 1 ? 'scenario' : 'scenarios')"></span>
+            </div>
+            <div class="w-full h-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden mt-auto pt-0">
+              <div class="h-full bg-light-primary dark:bg-dark-primary" ng-style="{ width: summary.totalTests > 0 ? '100%' : '0%' }"></div>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between min-h-[18px]">
+              <span class="font-label text-label-sm uppercase whitespace-nowrap text-light-on-surface-muted dark:text-dark-on-surface-muted">Passed</span>
+              <span ng-if="HISTORY_ENABLED" class="kpi-delta font-mono text-mono-sm tabular-nums"></span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 min-h-[30px]">
+              <span class="kpi-value font-headline text-headline-lg text-light-success dark:text-dark-success tabular-nums leading-none" ng-bind="summary.passedTests"></span>
+              <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="summary.totalSteps + ' steps'"></span>
+            </div>
+            <div class="w-full h-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden mt-auto">
+              <div class="h-full bg-light-success dark:bg-dark-success" ng-style="{ width: summary.passRateNum + '%' }"></div>
+            </div>
+          </article>
+
+          <article ng-class="summary.failedTests > 0 ? 'border-light-error/50 dark:border-dark-error/50' : 'border-light-outline dark:border-dark-outline'" class="bg-light-surface-container dark:bg-dark-surface-container border rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between min-h-[18px]">
+              <span class="font-label text-label-sm uppercase whitespace-nowrap text-light-on-surface-muted dark:text-dark-on-surface-muted">Failed</span>
+              <span ng-if="HISTORY_ENABLED" class="kpi-delta font-mono text-mono-sm tabular-nums"></span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 min-h-[30px]">
+              <span class="kpi-value font-headline text-headline-lg tabular-nums leading-none" ng-class="summary.failedTests > 0 ? 'text-light-error dark:text-dark-error' : ''" ng-bind="summary.failedTests"></span>
+              <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="summary.failedSteps + ' failed ' + (summary.failedSteps === 1 ? 'step' : 'steps')"></span>
+            </div>
+            <div class="w-full h-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden mt-auto">
+              <div class="h-full bg-light-error dark:bg-dark-error" ng-style="{ width: summary.failRateNum + '%' }"></div>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between min-h-[18px]">
+              <span class="font-label text-label-sm uppercase whitespace-nowrap text-light-on-surface-muted dark:text-dark-on-surface-muted">Pass Rate</span>
+              <span ng-if="HISTORY_ENABLED" class="kpi-delta font-mono text-mono-sm tabular-nums"></span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 min-h-[30px]">
+              <span class="kpi-value font-headline text-headline-lg tabular-nums leading-none" ng-bind="summary.passRateText"></span>
+              <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" ng-bind="summary.passedTests + ' / ' + summary.totalTests + ' tests'"></span>
+            </div>
+            <div class="w-full h-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden mt-auto">
+              <div ng-class="summary.failedTests > 0 ? 'bg-light-warning dark:bg-dark-warning' : 'bg-light-success dark:bg-dark-success'" class="h-full" ng-style="{ width: summary.passRateNum + '%' }"></div>
+            </div>
+          </article>
+
+          <article class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between min-h-[18px]">
+              <span class="font-label text-label-sm uppercase whitespace-nowrap text-light-on-surface-muted dark:text-dark-on-surface-muted">Total Duration</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 min-h-[30px]">
+              <span class="kpi-value font-headline text-headline-lg font-mono tabular-nums leading-none" ng-bind="Details.exeTime || '00:00:00'"></span>
+            </div>
+            <div class="font-body text-[11px] leading-tight text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums whitespace-nowrap" ng-bind="'Avg ' + summary.avgDurationText + '/test'"></div>
+            <div class="w-full h-1 rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden mt-auto">
+              <div class="h-full bg-light-primary dark:bg-dark-primary w-full"></div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Phase 2 Slot: Run History Card (gated behind HISTORY_ENABLED = false) -->
+        <section ng-if="HISTORY_ENABLED" aria-label="Run history" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        </section>
+
+        <!-- Distribution Row -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <div class="lg:col-span-7 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <h2 class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Execution Proportion</h2>
+              <div class="flex items-center gap-gutter-lg text-body-sm tabular-nums">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-light-success dark:bg-dark-success"></span> Passed: <span ng-bind="summary.passedTests"></span> (<span ng-bind="summary.passRateText"></span>)</span>
+                <span class="inline-flex items-center gap-1.5" ng-class="summary.failedTests > 0 ? 'text-light-error dark:text-dark-error font-medium' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'"><span class="w-2 h-2 rounded-full bg-light-error dark:bg-dark-error"></span> Failed: <span ng-bind="summary.failedTests"></span> (<span ng-bind="summary.failRateText"></span>)</span>
+              </div>
+            </div>
+            <div class="w-full h-3 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden flex">
+              <div class="h-full bg-light-success dark:bg-dark-success" ng-style="{ width: summary.passRateNum + '%' }" title="Passed: {{summary.passedTests}}"></div>
+              <div class="h-full bg-light-error dark:bg-dark-error" ng-style="{ width: summary.failRateNum + '%' }" title="Failed: {{summary.failedTests}}"></div>
+            </div>
+            <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+              <span ng-if="summary.failedTests === 0">All executed test cases completed with zero failing assertions.</span>
+              <span ng-if="summary.failedTests > 0" ng-bind="summary.failedSteps + ' failing ' + (summary.failedSteps === 1 ? 'step' : 'steps') + ' across ' + summary.failedTests + ' test ' + (summary.failedTests === 1 ? 'case' : 'cases') + '.'"></span>
+              <span ng-if="summary.hasApiCalls"> Median API latency: <span class="font-mono text-light-on-surface dark:text-dark-on-surface" ng-bind="summary.medianApiLatency + ' ms'"></span>.</span>
+            </p>
+          </div>
+
+          <div class="lg:col-span-5 bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md p-gutter-lg flex flex-col gap-gutter-sm">
+            <h2 class="font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Results by Browser</h2>
+            <div class="flex flex-col gap-gutter-sm" ng-if="summary.browserBreakdown.length > 0">
+              <div class="grid grid-cols-12 items-center gap-gutter-sm text-body-sm" ng-repeat="bro in summary.browserBreakdown track by bro.label">
+                <span class="col-span-5 font-medium truncate" title="{{bro.label}}" ng-bind="bro.label"></span>
+                <div class="col-span-5 h-2 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high overflow-hidden flex">
+                  <div class="h-full bg-light-success dark:bg-dark-success" ng-style="{ width: bro.passPct + '%' }"></div>
+                  <div class="h-full bg-light-error dark:bg-dark-error" ng-style="{ width: bro.failPct + '%' }"></div>
+                </div>
+                <span class="col-span-2 text-right font-mono text-mono-sm tabular-nums" ng-bind="bro.passed + ' / ' + bro.total"></span>
+              </div>
+            </div>
+            <p ng-if="summary.browserBreakdown.length === 0" class="text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">No browser execution records available.</p>
+          </div>
+        </section>
+
+        <!-- Failures Triage Panel (only rendered when failures exist) -->
+        <section ng-if="summary.failures.length > 0" aria-label="Failures summary" class="bg-light-surface-container dark:bg-dark-surface-container border border-light-error/40 dark:border-dark-error/40 rounded-md overflow-hidden">
+          <div class="px-gutter-lg py-gutter-sm bg-light-error-container dark:bg-dark-error-container border-b border-light-error/30 dark:border-dark-error/30 flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm text-light-on-error-container dark:text-dark-on-error-container">
+              <svg class="w-4 h-4" aria-hidden="true"><use href="#at-icon-alert-triangle"></use></svg>
+              <h2 class="font-headline text-title-sm" ng-bind="'Failures (' + summary.failures.length + ')'"></h2>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-error-container dark:text-dark-on-error-container">Click any failure to jump to failing step</span>
+          </div>
+          <div class="divide-y divide-light-outline dark:divide-dark-outline">
+            <a ng-repeat="f in summary.failures | limitTo:25 track by $index" ng-href="{{f.href}}" class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover transition-colors duration-state-change">
+              <div class="flex flex-wrap items-center gap-gutter-sm min-w-0">
+                <span class="font-body text-body-md font-medium text-light-primary dark:text-dark-primary" ng-bind="f.testcaseName"></span>
+                <span class="px-1.5 py-0.5 rounded bg-light-surface-container-high dark:bg-dark-surface-container-high font-mono text-mono-sm" ng-bind="'Step #' + f.stepno + ' · ' + f.stepName"></span>
+                <span class="font-mono text-mono-sm text-light-on-error-container dark:text-dark-on-error-container truncate max-w-2xl" ng-bind="f.description"></span>
+              </div>
+              <span class="font-label text-label-sm text-light-primary dark:text-dark-primary inline-flex items-center gap-1 shrink-0">
+                Inspect step
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-arrow-right"></use></svg>
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <!-- Detailed Report Section -->
+        <section class="bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline rounded-md flex flex-col">
+          <!-- Table Toolbar -->
+          <div class="p-gutter-lg border-b border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <h2 class="font-headline text-headline-md">Detailed Report</h2>
+              <div class="inline-flex flex-wrap items-center gap-gutter-xs" role="group" aria-label="Status filter">
+                <button type="button" ng-click="setStatusFilter('ALL')" ng-class="statusFilter === 'ALL' ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container' : 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="px-gutter-sm py-1 rounded font-label text-label-sm transition-colors duration-state-change" ng-bind="'All (' + summary.totalTests + ')'"></button>
+                <button type="button" ng-click="setStatusFilter('PASS')" ng-class="statusFilter === 'PASS' ? 'bg-light-success-container dark:bg-dark-success-container text-light-on-success-container dark:text-dark-on-success-container' : 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="px-gutter-sm py-1 rounded font-label text-label-sm transition-colors duration-state-change" ng-bind="'Passed (' + summary.passedTests + ')'"></button>
+                <button type="button" ng-click="setStatusFilter('FAIL')" ng-class="statusFilter === 'FAIL' ? 'bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container' : 'bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="px-gutter-sm py-1 rounded font-label text-label-sm transition-colors duration-state-change" ng-bind="'Failed (' + summary.failedTests + ')'"></button>
+                <!-- Phase 2 slot: Flaky only chip -->
+                <button ng-if="HISTORY_ENABLED" type="button" class="inline-flex items-center gap-1 px-gutter-sm py-1 rounded font-label text-label-sm bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container">Flaky only</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-sm no-print">
+              <!-- View Toggle -->
+              <div class="inline-flex rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface p-0.5" role="group" aria-label="Report view mode">
+                <button type="button" id="btn-single-view" ng-click="setViewMode('single')" ng-class="viewMode === 'single' ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="px-gutter-md py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change">Single View</button>
+                <button type="button" id="btn-group-view" ng-click="setViewMode('group')" ng-class="viewMode === 'group' ? 'bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface'" class="px-gutter-md py-1 rounded-sm font-label text-label-sm transition-colors duration-state-change">Group View</button>
+              </div>
+
+              <!-- Density Toggle -->
+              <button type="button" id="btn-density" ng-click="toggleDensity()" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-rows-3"></use></svg>
+                <span ng-bind="density === 'compact' ? 'Compact' : 'Comfortable'"></span>
+              </button>
+
+              <!-- Columns Menu (Single View) -->
+              <div id="col-menu-wrap" class="relative" ng-show="viewMode === 'single'">
+                <button type="button" ng-click="colMenuOpen = !colMenuOpen" aria-haspopup="true" aria-expanded="{{colMenuOpen ? 'true' : 'false'}}" class="inline-flex items-center gap-1.5 px-gutter-sm py-1.5 rounded border border-light-outline dark:border-dark-outline bg-light-surface dark:bg-dark-surface font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted hover:text-light-on-surface dark:hover:text-dark-on-surface">
+                  <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="#at-icon-columns-3"></use></svg>
+                  <span>Columns</span>
+                </button>
+                <div ng-if="colMenuOpen" class="absolute right-0 mt-1 w-48 rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline p-gutter-sm z-30 flex flex-col gap-1">
+                  <label class="flex items-center gap-2 px-2 py-1 text-body-sm cursor-pointer"><input type="checkbox" ng-model="columns.bversion" class="rounded text-light-primary dark:text-dark-primary"> Browser Version</label>
+                  <label class="flex items-center gap-2 px-2 py-1 text-body-sm cursor-pointer"><input type="checkbox" ng-model="columns.platform" class="rounded text-light-primary dark:text-dark-primary"> Platform</label>
+                  <label ng-if="HISTORY_ENABLED" class="flex items-center gap-2 px-2 py-1 text-body-sm cursor-pointer"><input type="checkbox" checked class="rounded text-light-primary dark:text-dark-primary"> Last 10 runs</label>
+                  <label class="flex items-center gap-2 px-2 py-1 text-body-sm cursor-pointer"><input type="checkbox" ng-model="columns.iterations" class="rounded text-light-primary dark:text-dark-primary"> Iterations</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Single View Table -->
+          <div id="single-view-container" ng-show="viewMode === 'single' && filteredExecutions.length > 0" class="overflow-x-auto">
+            <table id="exeTAB" class="w-full text-left border-collapse" ng-class="density === 'compact' ? 'at-density-compact' : 'at-density-comfortable'">
+              <thead class="sticky top-0 bg-light-surface-container-high dark:bg-dark-surface-container-high border-b border-light-outline dark:border-dark-outline">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    <button type="button" ng-click="toggleSort('status')" class="at-sort-btn">Status <svg class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{sortKey === 'status' ? (sortReverse ? '#at-icon-arrow-down' : '#at-icon-arrow-up') : '#at-icon-arrow-up-down'}}"></use></svg></button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    <button type="button" ng-click="toggleSort('scenarioName')" class="at-sort-btn">Scenario <svg class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{sortKey === 'scenarioName' ? (sortReverse ? '#at-icon-arrow-down' : '#at-icon-arrow-up') : '#at-icon-arrow-up-down'}}"></use></svg></button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    <button type="button" ng-click="toggleSort('testcaseName')" class="at-sort-btn">Test Case <svg class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{sortKey === 'testcaseName' ? (sortReverse ? '#at-icon-arrow-down' : '#at-icon-arrow-up') : '#at-icon-arrow-up-down'}}"></use></svg></button>
+                  </th>
+                  <!-- Phase 2 slot: Last 10 runs -->
+                  <th ng-if="HISTORY_ENABLED" scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted w-28">Last 10 runs</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    <button type="button" ng-click="toggleSort('browser')" class="at-sort-btn">Browser <svg class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{sortKey === 'browser' ? (sortReverse ? '#at-icon-arrow-down' : '#at-icon-arrow-up') : '#at-icon-arrow-up-down'}}"></use></svg></button>
+                  </th>
+                  <th scope="col" ng-show="columns.bversion" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    <button type="button" ng-click="toggleSort('bversion')" class="at-sort-btn">Version <svg class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{sortKey === 'bversion' ? (sortReverse ? '#at-icon-arrow-down' : '#at-icon-arrow-up') : '#at-icon-arrow-up-down'}}"></use></svg></button>
+                  </th>
+                  <th scope="col" ng-show="columns.platform" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    <button type="button" ng-click="toggleSort('platform')" class="at-sort-btn">Platform <svg class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{sortKey === 'platform' ? (sortReverse ? '#at-icon-arrow-down' : '#at-icon-arrow-up') : '#at-icon-arrow-up-down'}}"></use></svg></button>
+                  </th>
+                  <th scope="col" ng-show="columns.iterations" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted text-right">
+                    <button type="button" ng-click="toggleSort('iterations')" class="at-sort-btn">Iterations <svg class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{sortKey === 'iterations' ? (sortReverse ? '#at-icon-arrow-down' : '#at-icon-arrow-up') : '#at-icon-arrow-up-down'}}"></use></svg></button>
+                  </th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted text-right">
+                    <button type="button" ng-click="toggleSort('exeTime')" class="at-sort-btn">Execution Time <svg class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{sortKey === 'exeTime' ? (sortReverse ? '#at-icon-arrow-down' : '#at-icon-arrow-up') : '#at-icon-arrow-up-down'}}"></use></svg></button>
+                  </th>
+                </tr>
+                <tr class="bg-light-surface dark:bg-dark-surface border-b border-light-outline dark:border-dark-outline no-print">
+                  <th class="px-gutter-md py-1.5"><input type="text" ng-model="colFilter.status" ng-change="currentPage=1; applyFilters()" placeholder="Filter..." aria-label="Filter status" class="w-20 px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-body-sm font-normal"></th>
+                  <th class="px-gutter-md py-1.5"><input type="text" ng-model="colFilter.scenarioName" ng-change="currentPage=1; applyFilters()" placeholder="Search scenario..." aria-label="Filter scenario" class="w-full px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-body-sm font-normal"></th>
+                  <th class="px-gutter-md py-1.5"><input type="text" ng-model="colFilter.testcaseName" ng-change="currentPage=1; applyFilters()" placeholder="Search test case..." aria-label="Filter test case" class="w-full px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-body-sm font-normal"></th>
+                  <th ng-if="HISTORY_ENABLED" class="px-gutter-md py-1.5"></th>
+                  <th class="px-gutter-md py-1.5"><input type="text" ng-model="colFilter.browser" ng-change="currentPage=1; applyFilters()" placeholder="Browser..." aria-label="Filter browser" class="w-28 px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-body-sm font-normal"></th>
+                  <th ng-show="columns.bversion" class="px-gutter-md py-1.5"><input type="text" ng-model="colFilter.bversion" ng-change="currentPage=1; applyFilters()" placeholder="Ver..." aria-label="Filter version" class="w-16 px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-body-sm font-normal"></th>
+                  <th ng-show="columns.platform" class="px-gutter-md py-1.5"><input type="text" ng-model="colFilter.platform" ng-change="currentPage=1; applyFilters()" placeholder="OS..." aria-label="Filter platform" class="w-20 px-2 py-1 rounded bg-light-surface-container dark:bg-dark-surface-container border border-light-outline dark:border-dark-outline text-body-sm font-normal"></th>
+                  <th ng-show="columns.iterations" class="px-gutter-md py-1.5"></th>
+                  <th class="px-gutter-md py-1.5"></th>
+                </tr>
+              </thead>
+              <tbody id="results-tbody" class="divide-y divide-light-outline dark:divide-dark-outline">
+                <tr ng-repeat="exe in pagedExecutions track by exe._idx" ng-class="exe.status === 'FAIL' ? 'bg-light-error-container/20 dark:bg-dark-error-container/20 border-l-2 border-l-light-error dark:border-l-dark-error' : 'hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover'" class="result-row transition-colors duration-state-change">
+                  <td class="px-gutter-md py-2">
+                    <span ng-class="exe.statusMeta.pillClass" class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-label text-label-sm">
+                      <svg ng-if="exe.statusMeta.icon" class="w-3 h-3" aria-hidden="true"><use ng-attr-href="{{'#at-icon-' + exe.statusMeta.icon}}"></use></svg>
+                      <span ng-bind="exe.status"></span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-2 font-body text-body-sm" ng-bind="::exe.scenarioName"></td>
+                  <td class="px-gutter-md py-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <a ng-href="{{::exe.detailHref}}" class="font-body text-body-sm font-medium text-light-primary dark:text-dark-primary hover:underline" ng-bind="::exe.testcaseName"></a>
+                      <span ng-if="::(exe.apiCount > 0)" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm" ng-bind="::('API · ' + exe.apiCount)"></span>
+                      <!-- Phase 2 slot: Flaky badge -->
+                    </div>
+                  </td>
+                  <td ng-if="HISTORY_ENABLED" class="px-gutter-md py-2"></td>
+                  <td class="px-gutter-md py-2 text-body-sm">
+                    <span class="inline-flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"><use ng-attr-href="{{exe.isMobile ? '#at-icon-smartphone' : '#at-icon-globe'}}"></use></svg>
+                      <span ng-bind="::exe.browser"></span>
+                    </span>
+                  </td>
+                  <td ng-show="columns.bversion" class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums" ng-bind="::exe.bversion"></td>
+                  <td ng-show="columns.platform" class="px-gutter-md py-2 text-body-sm" ng-bind="::exe.platformDisplay"></td>
+                  <td ng-show="columns.iterations" class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums text-right" title="{{::exe.iterationType}}" ng-bind="::exe.iterations"></td>
+                  <td class="px-gutter-md py-2 font-mono text-mono-sm tabular-nums text-right" ng-bind="::exe.exeTime"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Group View Matrix -->
+          <div id="group-view-container" ng-show="viewMode === 'group' && filteredGrpExecutions.length > 0" class="overflow-x-auto">
+            <table id="exeTABGRP" class="w-full text-left border-collapse" ng-class="density === 'compact' ? 'at-density-compact' : 'at-density-comfortable'">
+              <thead class="bg-light-surface-container-high dark:bg-dark-surface-container-high border-b border-light-outline dark:border-dark-outline">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Scenario</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-sm uppercase text-light-on-surface-muted dark:text-dark-on-surface-muted">Test Case</th>
+                  <th scope="col" ng-repeat="bro in GRPBrowsers track by bro.id" class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                    <span ng-bind="bro.name + ' · ' + bro.ver"></span>
+                    <span class="block font-normal text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="bro.platfDisplay + (bro.iType ? ' · ' + bro.iType : '')"></span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline dark:divide-dark-outline">
+                <tr ng-repeat="row in pagedGrpExecutions track by (row.scenarioName + '::' + row.testcaseName)" class="hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover">
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm" ng-bind="::row.scenarioName"></td>
+                  <td class="px-gutter-md py-gutter-sm font-body text-body-sm font-medium">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <a ng-href="{{::row.allHref}}" class="text-light-primary dark:text-dark-primary hover:underline" ng-bind="::row.testcaseName"></a>
+                      <span ng-if="::(row.apiCount > 0)" class="px-1.5 py-0.5 rounded bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-mono text-mono-sm" ng-bind="::('API · ' + row.apiCount)"></span>
+                    </div>
+                  </td>
+                  <td ng-repeat="bro in GRPBrowsers track by bro.id" class="px-gutter-md py-gutter-sm">
+                    <div ng-if="row.results[bro.id]" class="inline-flex items-center gap-2">
+                      <a ng-href="{{::row.results[bro.id].href}}" ng-class="row.results[bro.id].statusMeta.pillClass" class="px-2 py-0.5 rounded font-label text-label-sm hover:opacity-90" ng-bind="row.results[bro.id].status"></a>
+                      <span class="font-mono text-mono-sm tabular-nums text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="row.results[bro.id].exeTime"></span>
+                    </div>
+                    <span ng-if="!row.results[bro.id]" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">N/A</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Empty State -->
+          <div id="empty-state-container" ng-if="(viewMode === 'single' ? filteredExecutions.length === 0 : filteredGrpExecutions.length === 0)" class="p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+            <svg class="w-8 h-8 text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true"><use href="#at-icon-search-x"></use></svg>
+            <p class="font-headline text-title-sm">No test cases match the active filters</p>
+            <p class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" ng-bind="'Clear status chips or search inputs to restore all ' + summary.totalTests + ' results.'"></p>
+            <button type="button" ng-click="resetFilters()" class="mt-1 px-gutter-md py-1.5 rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md no-print">Reset filters</button>
+          </div>
+
+          <!-- Pagination Footer -->
+          <div class="px-gutter-lg py-gutter-md border-t border-light-outline dark:border-dark-outline flex flex-wrap items-center justify-between gap-gutter-md text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted">
+            <div class="flex items-center gap-gutter-md">
+              <span class="tabular-nums" ng-bind="'Showing ' + pageStartDisplay + '–' + pageEndDisplay + ' of ' + activeTotalCount + ' ' + (activeTotalCount === 1 ? 'test case' : 'test cases')"></span>
+              <label class="inline-flex items-center gap-1.5 no-print">
+                <span>Rows:</span>
+                <select ng-model="pageSize" ng-options="n for n in [25, 50, 100, 500]" ng-change="currentPage=1; updatePagination()" aria-label="Rows per page" class="px-2 py-0.5 rounded bg-light-surface dark:bg-dark-surface border border-light-outline dark:border-dark-outline text-body-sm text-light-on-surface dark:text-dark-on-surface"></select>
+              </label>
+            </div>
+            <div class="flex items-center gap-gutter-xs no-print" ng-if="totalPages > 1">
+              <button type="button" ng-disabled="currentPage <= 1" ng-click="setPage(currentPage - 1)" class="px-gutter-sm py-1 rounded border border-light-outline dark:border-dark-outline hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover disabled:opacity-40">Prev</button>
+              <button type="button" ng-repeat="p in pageNumbers track by p" ng-click="setPage(p)" ng-class="p === currentPage ? 'bg-light-primary-container dark:bg-dark-primary-container text-light-on-primary-container dark:text-dark-on-primary-container font-medium border-transparent' : 'border border-light-outline dark:border-dark-outline hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover'" class="px-gutter-sm py-1 rounded" ng-bind="p"></button>
+              <button type="button" ng-disabled="currentPage >= totalPages" ng-click="setPage(currentPage + 1)" class="px-gutter-sm py-1 rounded border border-light-outline dark:border-dark-outline hover:bg-light-surface-hover dark:hover:bg-dark-surface-hover disabled:opacity-40">Next</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,190 @@
+Run Information
+========================
+autotest.engine : 2.0
+java.runtime.name    : OpenJDK Runtime Environment
+java.version         : 17.0.21.0.2
+java.home            : C:\Program Files\Java\jdk-17.0.21.0.2
+os.name              : Windows 11
+os.arch              : amd64
+os.version           : 10.0
+file.encoding        : UTF-8
+========================
+Run Started on Fri Dec 18 12:54:47 AWST 2026
+Loading Browser Profile
+[ChromeDriver] Detected browser version: 158.0.8127.108
+[ChromeDriver] Existing driver version: 98.0.4758.102
+[ChromeDriver] Version mismatch — Browser: 158.0.8127.108, Driver: 98.0.4758.102. Resolving matching driver automatically...
+[ChromeDriver] Resolving driver via WebDriverManager...
+[ChromeDriver] Downloaded/cached driver: C:\Users\Ciao\.cache\selenium\chromedriver\win64\158.0.8127.107\chromedriver.exe
+[EdgeDriver] Resolving driver via WebDriverManager...
+[EdgeDriver] Downloaded/cached driver: C:\Users\Ciao\.cache\selenium\msedgedriver\win64\159.0.4402.55\msedgedriver.exe
+[GeckoDriver] Resolving driver via WebDriverManager...
+[GeckoDriver] Downloaded/cached driver: C:\Users\Ciao\.cache\selenium\geckodriver\win64\0.37.1\geckodriver.exe
+Loading RunManager
+[Scenario:EndToEndTests] [TestCase: ContactUsE2E] [Description: Test Run] [Browser: Chrome] [BrowserVersion: default] [Platform: ANY][ExistingBrowser: false]
+Initializing Report
+ApiLink not available!!
+Run Manager true
+Continue Execution true
+Shutting Down Thread as there is no need for SelectiveThreading
+Running Iteration 1
+Launching Chrome
+Launching Local Driver
+Starting ChromeDriver 158.0.8127.107 (03768130ff041b65ae5b9ec12e4f1902756ffb44-refs/branch-heads/8127@{#2963}) on port 38610
+Only local connections are allowed.
+Please see https://chromedriver.chromium.org/security-considerations for suggestions on keeping ChromeDriver safe.
+ChromeDriver was started successfully on port 38610.
+2026-12-18 12:54:51:12S +0800 [INFO] org.openqa.selenium.remote.ProtocolHandshake createSession:Detected dialect: W3C
+Chrome Launched
+Step:1   | Object: Browser | Action: Open | Input: ContactData:Url | Conditon:  | @18-Dec-2026 12:54:51.051
+[DONE]   | Opened Url: https://automationintesting.online
+
+===================================================================================================
+
+Step:2   | Object: Browser | Action: maximize | Input:  | Conditon:  | @18-Dec-2026 12:54:52.052
+[DONE]   |  Window is maximized 
+
+===================================================================================================
+
+Step:3   | Object: ContactName | Action: waitForElementToBeVisible | Input:  | Conditon:  | @18-Dec-2026 12:54:52.052
+Using @relative_xpath [//input[@data-testid='ContactName' or @id='name']], Object 'ContactName' Found in 584 ms
+[DONE]   | 'ContactName' Element becomes visible in stipulated time
+
+===================================================================================================
+
+Step:4   | Object: ContactName | Action: executeEval | Input: @arguments[0].scrollIntoView({block:'center'}); | Conditon:  | @18-Dec-2026 12:54:52.052
+Using @relative_xpath [//input[@data-testid='ContactName' or @id='name']], Object 'ContactName' Found in 34 ms
+[DONE]   | Javascript executed
+
+===================================================================================================
+
+Step:5   | Object: Browser | Action: pause | Input: @800 | Conditon:  | @18-Dec-2026 12:54:52.052
+[DONE]   | Thread sleep for '800
+
+===================================================================================================
+
+Step:6   | Object: ContactName | Action: Set | Input: ContactData:Name | Conditon:  | @18-Dec-2026 12:54:53.053
+Using @relative_xpath [//input[@data-testid='ContactName' or @id='name']], Object 'ContactName' Found in 29 ms
+[DONE]   | Entered Text 'CITS Auto Tester' on 'ContactName'
+
+===================================================================================================
+
+Step:7   | Object: ContactEmail | Action: Set | Input: ContactData:Email | Conditon:  | @18-Dec-2026 12:54:53.053
+Using @relative_xpath [//input[@data-testid='ContactEmail' or @id='email']], Object 'ContactEmail' Found in 33 ms
+[DONE]   | Entered Text 'cits.e2e@example.com' on 'ContactEmail'
+
+===================================================================================================
+
+Step:8   | Object: ContactPhone | Action: Set | Input: ContactData:Phone | Conditon:  | @18-Dec-2026 12:54:53.053
+Using @relative_xpath [//input[@data-testid='ContactPhone' or @id='phone']], Object 'ContactPhone' Found in 22 ms
+[DONE]   | Entered Text '01234567890' on 'ContactPhone'
+
+===================================================================================================
+
+Step:9   | Object: ContactSubject | Action: Set | Input: ContactData:Subject | Conditon:  | @18-Dec-2026 12:54:53.053
+Using @relative_xpath [//input[@data-testid='ContactSubject' or @id='subject']], Object 'ContactSubject' Found in 31 ms
+[DONE]   | Entered Text 'CITS E2E Verification' on 'ContactSubject'
+
+===================================================================================================
+
+Step:10  | Object: ContactDescription | Action: Set | Input: ContactData:Description | Conditon:  | @18-Dec-2026 12:54:54.054
+Using @relative_xpath [//textarea[@data-testid='ContactDescription' or @id='description']], Object 'ContactDescription' Found in 23 ms
+[DONE]   | Entered Text 'Automated UI submission verified via backend API in CITS 2.0.' on 'ContactDescription'
+
+===================================================================================================
+
+Step:11  | Object: SubmitContact | Action: executeEval | Input: @arguments[0].scrollIntoView({block:'center'}); | Conditon:  | @18-Dec-2026 12:54:54.054
+Using @relative_xpath [//button[@id='submitContact' or normalize-space(.)='Submit']], Object 'SubmitContact' Found in 35 ms
+[DONE]   | Javascript executed
+
+===================================================================================================
+
+Step:12  | Object: Browser | Action: pause | Input: @1000 | Conditon:  | @18-Dec-2026 12:54:54.054
+[DONE]   | Thread sleep for '1000
+
+===================================================================================================
+
+Step:13  | Object: SubmitContact | Action: Click | Input:  | Conditon:  | @18-Dec-2026 12:54:55.055
+Using @relative_xpath [//button[@id='submitContact' or normalize-space(.)='Submit']], Object 'SubmitContact' Found in 29 ms
+[DONE]   | Clicking on SubmitContact
+
+===================================================================================================
+
+Step:14  | Object: ConfirmationHeading | Action: waitForElementToBeVisible | Input:  | Conditon:  | @18-Dec-2026 12:54:55.055
+Using @relative_xpath [//*[contains(normalize-space(.),'Thanks for getting in touch') and (self::h2 or self::h3)]], Object 'ConfirmationHeading' Found in 561 ms
+[DONE]   | 'ConfirmationHeading' Element becomes visible in stipulated time
+
+===================================================================================================
+
+Step:15  | Object: ConfirmationHeading | Action: assertElementDisplayed | Input:  | Conditon:  | @18-Dec-2026 12:54:55.055
+Using @relative_xpath [//*[contains(normalize-space(.),'Thanks for getting in touch') and (self::h2 or self::h3)]], Object 'ConfirmationHeading' Found in 24 ms
+[PASS]   | Element [ConfirmationHeading] is Displayed
+
+===================================================================================================
+
+Step:16  | Object: Browser | Action: assertTextPresentInPage | Input: ContactData:ExpectedConfirm | Conditon:  | @18-Dec-2026 12:55:01.001
+assertTextPresent passed
+[PASS]   | Expected text 'Thanks for getting in touch' is  present in the page
+
+===================================================================================================
+
+Step:17  | Object: Browser | Action: pause | Input: @2000 | Conditon:  | @18-Dec-2026 12:55:07.007
+[DONE]   | Thread sleep for '2000
+
+===================================================================================================
+
+Step:18  | Object: Webservice | Action: setEndPoint | Input: @https://automationintesting.online/api/message | Conditon:  | @18-Dec-2026 12:55:09.009
+Payload :https://automationintesting.online/api/message
+[DONE]   | End point set : https://automationintesting.online/api/message
+
+===================================================================================================
+
+Step:19  | Object: Webservice | Action: getRestRequest | Input:  | Conditon:  | @18-Dec-2026 12:55:09.009
+[COMPLETE]   | Response received in : [426ms] with Status code  : 200
+
+===================================================================================================
+
+Step:20  | Object: Webservice | Action: assertResponseCode | Input: @200 | Conditon:  | @18-Dec-2026 12:55:10.010
+[PASS]   | Status code is : 200
+
+===================================================================================================
+
+Step:21  | Object: Webservice | Action: assertResponsebodycontains | Input: ContactData:Name | Conditon:  | @18-Dec-2026 12:55:10.010
+[PASS]   | Response body contains : CITS Auto Tester
+
+===================================================================================================
+
+Step:22  | Object: Webservice | Action: assertResponsebodycontains | Input: ContactData:Subject | Conditon:  | @18-Dec-2026 12:55:10.010
+[PASS]   | Response body contains : CITS E2E Verification
+
+===================================================================================================
+
+Step:23  | Object: Webservice | Action: storeResponseBodyInDataSheet | Input: ContactData:ApiResponse | Conditon:  | @18-Dec-2026 12:55:10.010
+Updating value in SubIteration 1
+[DONE]   | Response body is stored in ContactData:ApiResponse
+
+===================================================================================================
+
+Step:24  | Object: Webservice | Action: closeConnection | Input:  | Conditon:  | @18-Dec-2026 12:55:10.010
+[DONE]   | Connection is closed
+
+===================================================================================================
+
+
+---------------------------------------------------
+Testcase Name        : EndToEndTests:ContactUsE2E
+Executed Steps       : 24
+Passed Steps         : 23
+Failed Steps         : 0
+Time Taken           : 00:00:20
+-----------------------------------------------------
+
+Run Finished on Fri Dec 18 12:55:10 AWST 2026
+-----------------------------------------------------
+ExecutionDate        : 18-Dec-2026 12-54-47
+Executed TestCases   : 1
+Passed TestCases     : 1
+Failed TestCases     : 0
+Time Taken           : 00:00:20
+ReportPath           : file:///C:\Users\Ciao\Desktop\Ashish\Autotest\Dist\release\Projects\RestfulBookerE2E\Results\TestDesign\EndToEndTests\ContactUsE2E\18-Dec-2026 12-54-47\summary.html
+-----------------------------------------------------
