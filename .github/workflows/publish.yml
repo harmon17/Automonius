@@ -32,23 +32,42 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PRIVATE_ARTIFACTS_TOKEN }}
         run: |
-          mkdir -p Dist/release/lib
-          
+          if [ -z "$GH_TOKEN" ]; then
+            echo "ERROR: PRIVATE_ARTIFACTS_TOKEN secret is empty or missing!"
+            exit 1
+          fi
+
+          mkdir -p Dist/release/lib /tmp/extract_engine /tmp/extract_lib
+
           gh release download v2.0.0 \
             --pattern "Engine.zip" \
             --dir /tmp \
             --repo harmon17/Automonius-FullSource \
             --clobber
-          
+
           gh release download v2.0.0.1 \
             --pattern "lib.zip" \
             --dir /tmp \
             --repo harmon17/Automonius-FullSource \
             --clobber
 
-          unzip -oq /tmp/Engine.zip -d Dist/release/lib
-          unzip -oq /tmp/lib.zip -d Dist/release/lib
+          unzip -oq /tmp/Engine.zip -d /tmp/extract_engine
+          unzip -oq /tmp/lib.zip -d /tmp/extract_lib
 
+          # Move contents cleanly into Dist/release/lib even if zipped inside a subfolder
+          if [ -d /tmp/extract_lib/lib ]; then
+            cp -rn /tmp/extract_lib/lib/* Dist/release/lib/
+          else
+            cp -rn /tmp/extract_lib/* Dist/release/lib/
+          fi
+
+          if [ -d /tmp/extract_engine/Engine ]; then
+            cp -rn /tmp/extract_engine/Engine/* Dist/release/lib/
+          else
+            cp -rn /tmp/extract_engine/* Dist/release/lib/
+          fi
+
+          ls -la Dist/release/lib
 
       - name: Execute RestfulBookerE2E Module
         run: |
