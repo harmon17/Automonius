@@ -27,24 +27,31 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: 'maven'
 
-      - name: Build AutoTest package
-        run: mvn -B clean package -DskipTests
-
-      - name: Run RestfulBookerE2E test
+      - name: Download and Extract Engine from GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir -p runner
-          unzip -q Dist/target/autotest-*-setup.zip -d runner
-          APP_DIR="$(find runner -maxdepth 1 -mindepth 1 -type d | head -n 1)"
+          mkdir -p Dist/release/lib
+          gh release download v2.0.0 \
+            --pattern "Engine.zip" \
+            --dir /tmp \
+            --repo harmon17/Automonius \
+            --clobber
+          unzip -oq /tmp/Engine.zip -d Dist/release/lib
+
+      - name: Execute RestfulBookerE2E Module
+        run: |
+          APP_DIR="Dist/release"
           chmod +x "$APP_DIR/Run.command"
 
           LINUX_CHROMEDRIVER="$(which chromedriver)"
           if [ -n "$LINUX_CHROMEDRIVER" ]; then
+            mkdir -p "$APP_DIR/lib/Drivers"
             cp "$LINUX_CHROMEDRIVER" "$APP_DIR/lib/Drivers/chromedriver"
             cp "$LINUX_CHROMEDRIVER" "$APP_DIR/lib/Drivers/chromedriver.exe"
+            chmod +x "$APP_DIR/lib/Drivers/"*
           fi
-          chmod +x "$APP_DIR/lib/Drivers/"*
 
           cd "$APP_DIR"
           ./Run.command -run -dont_launch_report -standalone_report -project_location "Projects/RestfulBookerE2E" -scenario "EndToEndTests" -testcase "ContactUsE2E" -browser "Chrome Headless"
@@ -55,15 +62,15 @@ jobs:
         with:
           name: restfulbooker-test-results
           path: |
-            runner/autotest-*/Projects/RestfulBookerE2E/Results/**
-            runner/autotest-*/log.txt
+            Dist/release/Projects/RestfulBookerE2E/Results/**
+            Dist/release/log.txt
           if-no-files-found: warn
 
       - name: Stage Latest report for GitHub Pages
         id: stage_pages
         if: always()
         run: |
-          LATEST_DIR="$(find runner -path '*/Projects/RestfulBookerE2E/Results/*' -type d -name Latest | head -n 1)"
+          LATEST_DIR="$(find Dist/release -path '*/Projects/RestfulBookerE2E/Results/*' -type d -name Latest | head -n 1)"
           if [ -n "$LATEST_DIR" ] && [ -f "$LATEST_DIR/summary.html" ]; then
             mkdir -p pages-site
             cp -a "$LATEST_DIR"/. pages-site/
