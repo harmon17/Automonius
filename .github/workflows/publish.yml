@@ -28,17 +28,27 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Download and Extract Engine from GitHub Releases
+      - name: Download and Extract Engine & Lib from Private Repo
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.PRIVATE_ARTIFACTS_TOKEN }}
         run: |
           mkdir -p Dist/release/lib
+          
           gh release download v2.0.0 \
             --pattern "Engine.zip" \
             --dir /tmp \
-            --repo harmon17/Automonius \
+            --repo harmon17/Automonius-FullSource \
             --clobber
+          
+          gh release download v2.0.0.1 \
+            --pattern "lib.zip" \
+            --dir /tmp \
+            --repo harmon17/Automonius-FullSource \
+            --clobber
+
           unzip -oq /tmp/Engine.zip -d Dist/release/lib
+          unzip -oq /tmp/lib.zip -d Dist/release/lib
+
 
       - name: Execute RestfulBookerE2E Module
         run: |
